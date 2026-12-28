@@ -54,6 +54,34 @@ class BookingRequest(BaseModel):
     time: str
 
 
+WEEKDAYS_BY_LANG = {
+    "de": ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"],
+    "hr": ["ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota", "nedjelja"],
+    "en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    "it": ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
+}
+
+
+def format_date_with_weekday(date_str: Optional[str], lang: str) -> str:
+    if not date_str:
+        return ""
+    clean = date_str.strip()
+    dt = None
+    for fmt in ("%d.%m.%Y", "%Y-%m-%d"):
+        try:
+            dt = datetime.strptime(clean, fmt)
+            break
+        except ValueError:
+            continue
+    if dt is None:
+        return clean
+
+    lang_key = lang if lang in WEEKDAYS_BY_LANG else "de"
+    weekday_name = WEEKDAYS_BY_LANG[lang_key][dt.weekday()]
+    formatted_date = dt.strftime("%d.%m.%Y")
+    return f"{weekday_name} {formatted_date}"
+
+
 FALLBACK_TEXTS = {
     "de": {
         1: "Willkommen im Salon Schnittpunkt. Bitte wählen Sie zuerst aus, ob der Termin für Damen oder für Herren ist. Tippen Sie dazu einfach auf eine der beiden großen Tasten.",
@@ -67,9 +95,9 @@ FALLBACK_TEXTS = {
         1: "Dobrodošli u salon Schnittpunkt. Molimo prvo odaberite je li termin za žene ili za muškarce. Jednostavno dodirnite jednu od dvije velike tipke.",
         2: "Odabrali ste {category}. Sada odaberite željenu uslugu, na primjer pranje i šišanje ili bojanje.",
         3: "Odlično. Sada u kalendaru odaberite željeni dan. Na vrhu također možete promijeniti godinu i mjesec ili otvoriti godišnji pregled svih 12 mjeseci.",
-        4: "Odabrali ste datum {date}. Sada dodirnite željeno vrijeme termina.",
-        5: "Skoro gotovo! Želite rezervirati termin za {category}, {service}, dana {date} u {time} sati. Molimo potvrdite s Da ili dodirnite Ne za odustajanje.",
-        6: "Hvala vam! Vaš termin dana {date} u {time} sati je uspješno spremljen. Veselimo se vašem dolasku!"
+        4: "Odabrali ste {date}. Sada dodirnite željeno vrijeme termina.",
+        5: "Skoro gotovo! Želite rezervirati termin za {category}, {service}, na dan {date} u {time} sati. Molimo potvrdite s Da ili dodirnite Ne za odustajanje.",
+        6: "Hvala vam! Vaš termin na dan {date} u {time} sati je uspješno spremljen. Veselimo se vašem dolasku!"
     },
     "en": {
         1: "Welcome to Salon Schnittpunkt. First, please choose whether the appointment is for Women or Men by tapping one of the two large buttons.",
@@ -83,9 +111,9 @@ FALLBACK_TEXTS = {
         1: "Benvenuti al Salone Schnittpunkt. Per prima cosa scegliete se l'appuntamento è per Donna o Uomo toccando uno dei due grandi pulsanti.",
         2: "Avete scelto {category}. Ora scegliete il servizio desiderato, ad esempio Lavaggio e Taglio oppure Colore.",
         3: "Ottimo. Ora selezionate nel calendario il giorno desiderato. In alto potete anche cambiare l'anno e il mese oppure aprire la vista annuale con tutti i 12 mesi.",
-        4: "Avete scelto il {date}. Ora toccate l'orario che preferite.",
-        5: "Quasi fatto! Desiderate prenotare un appuntamento per {category}, {service}, il {date} alle ore {time}. Confermate con Sì oppure toccate No per annullare.",
-        6: "Grazie mille! Il vostro appuntamento del {date} alle ore {time} è stato registrato con successo. Vi aspettiamo!"
+        4: "Avete scelto {date}. Ora toccate l'orario che preferite.",
+        5: "Quasi fatto! Desiderate prenotare un appuntamento per {category}, {service}, {date} alle ore {time}. Confermate con Sì oppure toccate No per annullare.",
+        6: "Grazie mille! Il vostro appuntamento di {date} alle ore {time} è stato registrato con successo. Vi aspettiamo!"
     }
 }
 
@@ -97,13 +125,13 @@ LANG_NAMES = {
 }
 
 
-def build_fallback(req: ExplainRequest) -> str:
+def build_fallback(req: ExplainRequest, date_with_day: str) -> str:
     lang = req.lang if req.lang in FALLBACK_TEXTS else "de"
     tpl = FALLBACK_TEXTS[lang].get(req.step, FALLBACK_TEXTS[lang][1])
     return tpl.format(
         category=req.category or "",
         service=req.service or "",
-        date=req.date or "",
+        date=date_with_day,
         time=req.time or ""
     )
 
@@ -123,7 +151,8 @@ async def get_salon():
 @app.post("/api/explain")
 async def api_explain(req: ExplainRequest):
     lang = req.lang if req.lang in LANG_NAMES else "de"
-    fallback_text = build_fallback(req)
+    date_with_day = format_date_with_weekday(req.date, lang)
+    fallback_text = build_fallback(req, date_with_day)
 
     if not GEMINI_API_KEY:
         return JSONResponse({"text": fallback_text, "source": "fallback"})
@@ -132,9 +161,9 @@ async def api_explain(req: ExplainRequest):
         1: "Schritt 1 von 5: Auswahl ob Damen- oder Herrenfriseur.",
         2: f"Schritt 2 von 5: Auswahl der Friseur-Leistung (gewählt: {req.category}).",
         3: f"Schritt 3 von 5: Auswahl von Jahr, Monat und Tag im Kalender (gewählt: {req.category}, {req.service}). Hinweis für den Nutzer: Man kann oben auch das Jahr und den Monat wechseln oder zur Jahresübersicht aller 12 Monate umschalten und dann einen freien Tag antippen.",
-        4: f"Schritt 4 von 5: Auswahl der Uhrzeit (gewählt: {req.category}, {req.service}, Datum: {req.date}).",
-        5: f"Schritt 5 von 5: Abschließende Bestätigung mit Ja oder Nein (gewählt: {req.category}, {req.service}, Datum: {req.date}, Uhrzeit: {req.time}).",
-        6: f"Buchung abgeschlossen: Termin am {req.date} um {req.time} Uhr für {req.category} ({req.service}) ist bestätigt."
+        4: f"Schritt 4 von 5: Auswahl der Uhrzeit (gewählt: {req.category}, {req.service}, Datum inklusive Wochentag: {date_with_day}). Nenne das Datum inklusive Wochentag ({date_with_day}) in der Antwort, zum Beispiel: Sie haben den {date_with_day} gewählt.",
+        5: f"Schritt 5 von 5: Abschließende Bestätigung mit Ja oder Nein (gewählt: {req.category}, {req.service}, Datum inklusive Wochentag: {date_with_day}, Uhrzeit: {req.time}). Nenne das Datum inklusive Wochentag ({date_with_day}).",
+        6: f"Buchung abgeschlossen: Termin am {date_with_day} um {req.time} Uhr für {req.category} ({req.service}) ist bestätigt."
     }
 
     current_context = step_descriptions.get(req.step, step_descriptions[1])
@@ -147,6 +176,7 @@ Erkläre in maximal 2 bis 3 kurzen, sehr einfachen und herzlichen Sätzen:
 
 WICHTIG:
 - Antworte ausschließlich in folgender Sprache: {LANG_NAMES[lang]}.
+- Wenn ein Datum vorhanden ist, nenne es immer zusammen mit dem Wochentag (z. B. "den {date_with_day}").
 - Verwende keine Sonderzeichen, Emojis, Aufzählungen oder Markdown, da der Text direkt vorgelesen wird.
 - Sage dem Nutzer NICHT, dass er sprechen soll, sondern dass er auf eine Taste tippen soll.
 
