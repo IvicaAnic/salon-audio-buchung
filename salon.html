@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salon Schnittpunkt – Salon-Kalenderansicht</title>
+  <style>
+    :root {
+      --primary: #1e293b;
+      --accent: #0f4c81;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --danger: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: #0f172a;
+      font-size: 18px;
+    }
+
+    .top-bar {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 16px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .top-bar a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: #e0f2fe;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 16px auto 40px;
+      padding: 0 16px;
+    }
+
+    .header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 22px;
+      border-radius: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 26px;
+    }
+
+    .refresh-btn {
+      padding: 12px 18px;
+      font-size: 17px;
+      font-weight: 700;
+      border-radius: 12px;
+      border: none;
+      background: #38bdf8;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 20px;
+      margin-top: 18px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .badge-lang {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .del-btn {
+      padding: 8px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1px solid var(--danger);
+      background: #fee2e2;
+      color: var(--danger);
+      cursor: pointer;
+    }
+
+    .del-btn:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 30px;
+      color: #64748b;
+      font-size: 19px;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="/">&larr; Zurück zur Kunden-Ansicht</a>
+    <span>Übersicht für das Salon-Team</span>
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <h1>Salon Schnittpunkt – Gebuchte Termine</h1>
+      <button class="refresh-btn" onclick="loadAppointments()">↻ Aktualisieren</button>
+    </div>
+
+    <div class="card">
+      <div id="table-container">Lade Termine...</div>
+    </div>
+  </div>
+
+  <script>
+    async function loadAppointments() {
+      const container = document.getElementById("table-container");
+      try {
+        const res = await fetch("/api/appointments");
+        const data = await res.json();
+        const items = data.appointments || [];
+
+        if (items.length === 0) {
+          container.innerHTML = '<div class="empty-msg">Aktuell liegen noch keine gebuchten Termine vor.</div>';
+          return;
+        }
+
+        let html = `
+          <table>
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Uhrzeit</th>
+                <th>Bereich</th>
+                <th>Leistung</th>
+                <th>Sprache</th>
+                <th>Aktion</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+
+        items.forEach(item => {
+          const parts = item.date.split("-");
+          const dateDE = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : item.date;
+          html += `
+            <tr>
+              <td><strong>${dateDE}</strong></td>
+              <td><strong>${item.time} Uhr</strong></td>
+              <td>${item.category}</td>
+              <td>${item.service}</td>
+              <td><span class="badge-lang">${item.lang}</span></td>
+              <td><button class="del-btn" onclick="deleteAppointment(${item.id})">Stornieren</button></td>
+            </tr>
+          `;
+        });
+
+        html += "</tbody></table>";
+        container.innerHTML = html;
+      } catch (e) {
+        container.innerHTML = '<div class="empty-msg">Fehler beim Laden der Termine.</div>';
+      }
+    }
+
+    async function deleteAppointment(id) {
+      if (!confirm("Möchten Sie diesen Termin wirklich stornieren?")) return;
+      await fetch(`/api/appointments/${id}`, { method: "DELETE" });
+      loadAppointments();
+    }
+
+    loadAppointments();
+  </script>
+</body>
+</html>
