@@ -1,5 +1,4 @@
 import os
-import json
 import sqlite3
 from datetime import datetime
 from typing import Optional
@@ -22,6 +21,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS appointments (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             lang TEXT NOT NULL,
+            user_name TEXT NOT NULL DEFAULT '',
             category TEXT NOT NULL,
             service TEXT NOT NULL,
             date TEXT NOT NULL,
@@ -30,6 +30,11 @@ def init_db():
             created_at TEXT NOT NULL
         )
     """)
+    # Bestehende Datenbanken automatisch um user_name erweitern
+    c.execute("PRAGMA table_info(appointments)")
+    columns = [row[1] for row in c.fetchall()]
+    if "user_name" not in columns:
+        c.execute("ALTER TABLE appointments ADD COLUMN user_name TEXT NOT NULL DEFAULT ''")
     conn.commit()
     conn.close()
 
@@ -40,6 +45,7 @@ init_db()
 class ExplainRequest(BaseModel):
     lang: str
     step: int
+    user_name: Optional[str] = None
     category: Optional[str] = None
     service: Optional[str] = None
     date: Optional[str] = None
@@ -48,6 +54,7 @@ class ExplainRequest(BaseModel):
 
 class BookingRequest(BaseModel):
     lang: str
+    user_name: str
     category: str
     service: str
     date: str
@@ -89,7 +96,7 @@ FALLBACK_TEXTS = {
         2: "Sie haben {category} gewählt. Bitte wählen Sie jetzt die gewünschte Leistung aus, zum Beispiel Waschen und Schneiden oder Färben.",
         3: "Sehr gut. Wählen Sie nun im Kalender Ihren Wunschtag aus. Sie können oben auch das Jahr und den Monat wechseln oder zur Jahresübersicht mit allen 12 Monaten umschalten.",
         4: "Sie haben den {date} gewählt. Bitte tippen Sie jetzt auf Ihre Wunsch-Uhrzeit.",
-        5: "Fast geschafft! Sie möchten einen Termin für {category}, {service}, am {date} um {time} Uhr buchen. Bitte bestätigen Sie mit Ja oder tippen Sie auf Nein zum Abbrechen.",
+        5: "Fast geschafft! Sie möchten einen Termin für {category}, {service}, am {date} um {time} Uhr buchen. Bitte geben Sie Ihren Namen ein und bestätigen Sie mit Ja oder tippen Sie auf Nein zum Abbrechen.",
         6: "Vielen Dank! Ihr Termin am {date} um {time} Uhr wurde erfolgreich eingetragen. Wir freuen uns auf Ihren Besuch!"
     },
     "hr": {
@@ -98,7 +105,7 @@ FALLBACK_TEXTS = {
         2: "Odabrali ste {category}. Sada odaberite željenu uslugu, na primjer pranje i šišanje ili bojanje.",
         3: "Odlično. Sada u kalendaru odaberite željeni dan. Na vrhu također možete promijeniti godinu i mjesec ili otvoriti godišnji pregled svih 12 mjeseci.",
         4: "Odabrali ste {date}. Sada dodirnite željeno vrijeme termina.",
-        5: "Skoro gotovo! Želite rezervirati termin za {category}, {service}, na dan {date} u {time} sati. Molimo potvrdite s Da ili dodirnite Ne za odustajanje.",
+        5: "Skoro gotovo! Želite rezervirati termin za {category}, {service}, na dan {date} u {time} sati. Molimo upišite svoje ime i potvrdite s Da ili dodirnite Ne za odustajanje.",
         6: "Hvala vam! Vaš termin na dan {date} u {time} sati je uspješno spremljen. Veselimo se vašem dolasku!"
     },
     "en": {
@@ -107,7 +114,7 @@ FALLBACK_TEXTS = {
         2: "You selected {category}. Now please choose the desired service, such as Wash and Cut or Coloring.",
         3: "Great. Now select your preferred day on the calendar. At the top, you can also change the year and month or switch to the full 12-month year overview.",
         4: "You selected {date}. Please tap on your preferred time slot now.",
-        5: "Almost done! You want to book an appointment for {category}, {service}, on {date} at {time}. Please confirm with Yes or tap No to cancel.",
+        5: "Almost done! You want to book an appointment for {category}, {service}, on {date} at {time}. Please enter your name and confirm with Yes or tap No to cancel.",
         6: "Thank you! Your appointment on {date} at {time} has been successfully booked. We look forward to seeing you!"
     },
     "it": {
@@ -116,7 +123,7 @@ FALLBACK_TEXTS = {
         2: "Avete scelto {category}. Ora scegliete il servizio desiderato, ad esempio Lavaggio e Taglio oppure Colore.",
         3: "Ottimo. Ora selezionate nel calendario il giorno desiderato. In alto potete anche cambiare l'anno e il mese oppure aprire la vista annuale con tutti i 12 mesi.",
         4: "Avete scelto {date}. Ora toccate l'orario che preferite.",
-        5: "Quasi fatto! Desiderate prenotare un appuntamento per {category}, {service}, {date} alle ore {time}. Confermate con Sì oppure toccate No per annullare.",
+        5: "Quasi fatto! Desiderate prenotare un appuntamento per {category}, {service}, {date} alle ore {time}. Inserite il vostro nome e confermate con Sì oppure toccate No per annullare.",
         6: "Grazie mille! Il vostro appuntamento di {date} alle ore {time} è stato registrato con successo. Vi aspettiamo!"
     }
 }
@@ -167,8 +174,8 @@ async def api_explain(req: ExplainRequest):
         2: f"Schritt 2 von 5: Auswahl der Friseur-Leistung (gewählt: {req.category}).",
         3: f"Schritt 3 von 5: Auswahl von Jahr, Monat und Tag im Kalender (gewählt: {req.category}, {req.service}). Hinweis für den Nutzer: Man kann oben auch das Jahr und den Monat wechseln oder zur Jahresübersicht aller 12 Monate umschalten und dann einen freien Tag antippen.",
         4: f"Schritt 4 von 5: Auswahl der Uhrzeit (gewählt: {req.category}, {req.service}, Datum inklusive Wochentag: {date_with_day}). Nenne das Datum inklusive Wochentag ({date_with_day}) in der Antwort, zum Beispiel: Sie haben den {date_with_day} gewählt.",
-        5: f"Schritt 5 von 5: Abschließende Bestätigung mit Ja oder Nein (gewählt: {req.category}, {req.service}, Datum inklusive Wochentag: {date_with_day}, Uhrzeit: {req.time}). Nenne das Datum inklusive Wochentag ({date_with_day}).",
-        6: f"Buchung abgeschlossen: Termin am {date_with_day} um {req.time} Uhr für {req.category} ({req.service}) ist bestätigt."
+        5: f"Schritt 5 von 5: Namenseingabe und abschließende Bestätigung mit Ja oder Nein (gewählt: {req.category}, {req.service}, Datum inklusive Wochentag: {date_with_day}, Uhrzeit: {req.time}). Bitte den Nutzer, seinen Namen einzugeben und dann mit Ja zu bestätigen. Nenne das Datum inklusive Wochentag ({date_with_day}).",
+        6: f"Buchung abgeschlossen: Termin für {req.user_name or ''} am {date_with_day} um {req.time} Uhr für {req.category} ({req.service}) ist bestätigt."
     }
 
     current_context = step_descriptions.get(req.step, step_descriptions[1])
@@ -177,7 +184,7 @@ Du bist ein freundlicher, geduldiger Sprach-Assistent für ältere Menschen in e
 Der Nutzer bedient die App ausschließlich über große Tasten auf dem Bildschirm (KEINE Spracheingabe!).
 Erkläre in maximal 2 bis 3 kurzen, sehr einfachen und herzlichen Sätzen:
 1. Wo sich der Nutzer gerade in der Terminbuchung befindet.
-2. Was er jetzt auf dem Bildschirm tun soll (falls es Schritt 3 ist, erwähne unbedingt ausdrücklich, dass man oben auch Jahr und Monat wechseln oder alle 12 Monate im Jahr anzeigen kann).
+2. Was er jetzt auf dem Bildschirm tun soll (falls es Schritt 3 ist, erwähne unbedingt ausdrücklich, dass man oben auch Jahr und Monat wechseln oder alle 12 Monate im Jahr anzeigen kann; falls es Schritt 5 ist, bitte ihn freundlich seinen Namen einzugeben und dann auf Ja zu tippen).
 
 WICHTIG:
 - Antworte ausschließlich in folgender Sprache: {LANG_NAMES[lang]}.
@@ -222,13 +229,21 @@ async def list_appointments():
     conn.row_factory = sqlite3.Row
     c = conn.cursor()
     c.execute("SELECT * FROM appointments ORDER BY date ASC, time ASC, id DESC")
-    rows = [dict(r) for r in c.fetchall()]
+    rows = []
+    for r in c.fetchall():
+        item = dict(r)
+        item["date_with_weekday"] = format_date_with_weekday(item.get("date"), item.get("lang", "de"))
+        rows.append(item)
     conn.close()
     return JSONResponse({"appointments": rows})
 
 
 @app.post("/api/appointments")
 async def create_appointment(booking: BookingRequest):
+    user_name = booking.user_name.strip()
+    if not user_name:
+        raise HTTPException(status_code=400, detail="Bitte geben Sie Ihren Namen ein.")
+
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute(
@@ -242,10 +257,10 @@ async def create_appointment(booking: BookingRequest):
     now_iso = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     c.execute(
         """
-        INSERT INTO appointments (lang, category, service, date, time, status, created_at)
-        VALUES (?, ?, ?, ?, ?, 'confirmed', ?)
+        INSERT INTO appointments (lang, user_name, category, service, date, time, status, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, 'confirmed', ?)
         """,
-        (booking.lang, booking.category, booking.service, booking.date, booking.time, now_iso)
+        (booking.lang, user_name, booking.category, booking.service, booking.date, booking.time, now_iso)
     )
     new_id = c.lastrowid
     conn.commit()
