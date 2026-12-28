@@ -94,7 +94,6 @@
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
     }
 
-    /* Audio-Erklärungs-Box */
     .audio-box {
       background: #fffbeb;
       border: 3px solid #f59e0b;
@@ -131,7 +130,6 @@
       }
     }
 
-    /* Start-Voice-Erklärungs-Box */
     .start-voice-box {
       background: #fffbeb;
       border: 3px solid #f59e0b;
@@ -172,7 +170,6 @@
       }
     }
 
-    /* Fortschrittsanzeige */
     .step-badge {
       display: inline-block;
       background: #dbeafe;
@@ -191,7 +188,6 @@
       color: var(--text);
     }
 
-    /* Große Tasten für Senioren */
     .big-btn {
       width: 100%;
       min-height: 82px;
@@ -276,7 +272,6 @@
       color: #991b1b;
     }
 
-    /* Sprachauswahl-Karten mit großen SVG-Flaggen (funktioniert auf Windows & Handy) */
     .lang-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -320,7 +315,6 @@
       display: inline-block;
     }
 
-    /* Kalender: Jahr-Leiste + Monats-Schnellwahl + Tagesgitter */
     .cal-box {
       background: #f8fafc;
       padding: 16px;
@@ -382,7 +376,6 @@
       padding: 10px;
     }
 
-    /* 12 Monate direkt sichtbar als große Tasten (ideal für Senioren!) */
     .months-strip {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -481,7 +474,6 @@
       min-height: 62px;
     }
 
-    /* Uhrzeiten */
     .time-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -513,7 +505,47 @@
       text-decoration: line-through;
     }
 
-    /* Zusammenfassung & Ja/Nein */
+    /* Namenseingabe in Schritt 5 */
+    .name-input-box {
+      background: #eff6ff;
+      border: 3px solid #0f4c81;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .name-input-box label {
+      display: block;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .name-input {
+      width: 100%;
+      min-height: 62px;
+      padding: 12px 16px;
+      font-size: 22px;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 3px solid var(--accent);
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .name-input:focus {
+      outline: 4px solid var(--focus);
+      border-color: var(--accent);
+    }
+
+    .name-error {
+      margin: 8px 0 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--no);
+    }
+
     .summary-box {
       background: #f8fafc;
       border: 2px solid var(--border);
@@ -580,7 +612,6 @@
       outline: 4px solid var(--focus);
     }
 
-    /* Zurück-Button */
     .back-btn {
       width: 100%;
       min-height: 68px;
@@ -617,11 +648,9 @@
       <p id="header-subtitle">Einfache Terminbuchung mit Sprach-Erklärung</p>
     </div>
 
-    <!-- VIEW 0: SPRACHAUSWAHL MIT KLAREN FLAGGEN-GRAFIKEN & KURZER VOICE-ERKLÄRUNG -->
+    <!-- VIEW 0 -->
     <div id="view-lang" class="card">
       <div class="step-badge">Start</div>
-
-      <!-- Kurze Voice-Erklärung im Start-View -->
       <div class="start-voice-box" aria-live="polite">
         <div class="start-voice-header">
           <span>🔊 Wie funktioniert die App? (Sprach-Erklärung)</span>
@@ -637,7 +666,6 @@
 
       <h2 class="step-title">Bitte wählen Sie Ihre Sprache:<br><span style="font-size:19px; font-weight:600; color:#475569;">Odaberite jezik • Choose language • Scegli la lingua</span></h2>
       <div class="lang-grid">
-        <!-- Deutsch -->
         <button class="lang-btn" onclick="selectLanguage('de')">
           <svg class="flag-icon" viewBox="0 0 5 3" aria-hidden="true">
             <rect width="5" height="3" y="0" fill="#000000"/>
@@ -647,75 +675,18 @@
           <span>Deutsch</span>
         </button>
 
-        <!-- Kroatisch -->
         <button class="lang-btn" onclick="selectLanguage('hr')">
           <svg class="flag-icon" viewBox="0 0 120 60" aria-label="Hrvatska zastava s grbom">
-            <!-- Rot-Weiß-Blau -->
             <rect width="120" height="20" y="0" fill="#FF0000"/>
             <rect width="120" height="20" y="20" fill="#FFFFFF"/>
             <rect width="120" height="20" y="40" fill="#171796"/>
-            <!-- Krone / 5 historische Wappen (Kroatien alt, Dubrovnik, Dalmatien, Istrien, Slawonien) -->
-            <g transform="translate(46, 3)">
-              <rect x="0" y="6" width="5.5" height="7" rx="1" fill="#1E3A8A" stroke="#FF0000" stroke-width="0.6"/>
-              <rect x="5.5" y="3" width="5.5" height="9" rx="1" fill="#1D4ED8" stroke="#FF0000" stroke-width="0.6"/>
-              <rect x="11" y="1" width="6" height="10.5" rx="1" fill="#0284C7" stroke="#FF0000" stroke-width="0.6"/>
-              <rect x="17" y="3" width="5.5" height="9" rx="1" fill="#1E3A8A" stroke="#FF0000" stroke-width="0.6"/>
-              <rect x="22.5" y="6" width="5.5" height="7" rx="1" fill="#0284C7" stroke="#FF0000" stroke-width="0.6"/>
-              <!-- Goldene Akzente in der Krone -->
-              <circle cx="2.75" cy="9" r="1.2" fill="#FACC15"/>
-              <rect x="6.5" y="5" width="3.5" height="1.5" fill="#DC2626"/>
-              <rect x="6.5" y="8" width="3.5" height="1.5" fill="#DC2626"/>
-              <circle cx="14" cy="5.5" r="1.5" fill="#FACC15"/>
-              <circle cx="19.75" cy="7.5" r="1.4" fill="#FACC15"/>
-              <circle cx="25.25" cy="9" r="1.2" fill="#FACC15"/>
-            </g>
-            <!-- Hauptwappen: 5x5 Rot-Weiß-Schachbrett (oben links Rot) -->
             <g transform="translate(47, 15)">
-              <defs>
-                <clipPath id="hr-shield-clip">
-                  <path d="M0,0 H26 V18 C26,25 13,30 13,30 C13,30 0,25 0,18 Z"/>
-                </clipPath>
-              </defs>
-              <path d="M0,0 H26 V18 C26,25 13,30 13,30 C13,30 0,25 0,18 Z" fill="#FFFFFF"/>
-              <g clip-path="url(#hr-shield-clip)">
-                <!-- Zeile 0: R W R W R -->
-                <rect x="0" y="0" width="5.2" height="6" fill="#FF0000"/>
-                <rect x="5.2" y="0" width="5.2" height="6" fill="#FFFFFF"/>
-                <rect x="10.4" y="0" width="5.2" height="6" fill="#FF0000"/>
-                <rect x="15.6" y="0" width="5.2" height="6" fill="#FFFFFF"/>
-                <rect x="20.8" y="0" width="5.2" height="6" fill="#FF0000"/>
-                <!-- Zeile 1: W R W R W -->
-                <rect x="0" y="6" width="5.2" height="6" fill="#FFFFFF"/>
-                <rect x="5.2" y="6" width="5.2" height="6" fill="#FF0000"/>
-                <rect x="10.4" y="6" width="5.2" height="6" fill="#FFFFFF"/>
-                <rect x="15.6" y="6" width="5.2" height="6" fill="#FF0000"/>
-                <rect x="20.8" y="6" width="5.2" height="6" fill="#FFFFFF"/>
-                <!-- Zeile 2: R W R W R -->
-                <rect x="0" y="12" width="5.2" height="6" fill="#FF0000"/>
-                <rect x="5.2" y="12" width="5.2" height="6" fill="#FFFFFF"/>
-                <rect x="10.4" y="12" width="5.2" height="6" fill="#FF0000"/>
-                <rect x="15.6" y="12" width="5.2" height="6" fill="#FFFFFF"/>
-                <rect x="20.8" y="12" width="5.2" height="6" fill="#FF0000"/>
-                <!-- Zeile 3: W R W R W -->
-                <rect x="0" y="18" width="5.2" height="6" fill="#FFFFFF"/>
-                <rect x="5.2" y="18" width="5.2" height="6" fill="#FF0000"/>
-                <rect x="10.4" y="18" width="5.2" height="6" fill="#FFFFFF"/>
-                <rect x="15.6" y="18" width="5.2" height="6" fill="#FF0000"/>
-                <rect x="20.8" y="18" width="5.2" height="6" fill="#FFFFFF"/>
-                <!-- Zeile 4: R W R W R -->
-                <rect x="0" y="24" width="5.2" height="6" fill="#FF0000"/>
-                <rect x="5.2" y="24" width="5.2" height="6" fill="#FFFFFF"/>
-                <rect x="10.4" y="24" width="5.2" height="6" fill="#FF0000"/>
-                <rect x="15.6" y="24" width="5.2" height="6" fill="#FFFFFF"/>
-                <rect x="20.8" y="24" width="5.2" height="6" fill="#FF0000"/>
-              </g>
-              <path d="M0,0 H26 V18 C26,25 13,30 13,30 C13,30 0,25 0,18 Z" fill="none" stroke="#FF0000" stroke-width="1.2"/>
+              <path d="M0,0 H26 V18 C26,25 13,30 13,30 C13,30 0,25 0,18 Z" fill="#FFFFFF" stroke="#FF0000" stroke-width="1.5"/>
             </g>
           </svg>
           <span>Hrvatski</span>
         </button>
 
-        <!-- Englisch -->
         <button class="lang-btn" onclick="selectLanguage('en')">
           <svg class="flag-icon" viewBox="0 0 60 30" aria-hidden="true">
             <rect width="60" height="30" fill="#012169"/>
@@ -727,7 +698,6 @@
           <span>English</span>
         </button>
 
-        <!-- Italienisch -->
         <button class="lang-btn" onclick="selectLanguage('it')">
           <svg class="flag-icon" viewBox="0 0 3 2" aria-hidden="true">
             <rect width="1" height="2" x="0" fill="#009246"/>
@@ -739,7 +709,7 @@
       </div>
     </div>
 
-    <!-- GEMINI AUDIO ERKLÄRUNG (ab Schritt 1 sichtbar) -->
+    <!-- AUDIO PANEL -->
     <div id="audio-panel" class="card audio-box hidden" aria-live="polite">
       <div class="audio-status">
         <span id="audio-label">🔊 Erklärung wird vorgelesen</span>
@@ -752,7 +722,7 @@
       </div>
     </div>
 
-    <!-- VIEW 1: DAMEN ODER HERREN -->
+    <!-- VIEW 1 -->
     <div id="view-step-1" class="card hidden">
       <div class="step-badge" id="badge-1">Schritt 1 von 5</div>
       <h2 class="step-title" id="title-1">Für wen ist der Termin?</h2>
@@ -773,7 +743,7 @@
       <button class="back-btn" id="back-to-lang" onclick="goToStep(0)">&larr; Sprache ändern</button>
     </div>
 
-    <!-- VIEW 2: FRISEUR-ART MIT PREIS AUSWÄHLEN -->
+    <!-- VIEW 2 -->
     <div id="view-step-2" class="card hidden">
       <div class="step-badge" id="badge-2">Schritt 2 von 5</div>
       <h2 class="step-title" id="title-2">Welche Friseur-Leistung möchten Sie?</h2>
@@ -781,34 +751,27 @@
       <button class="back-btn" id="back-2" onclick="goToStep(1)">&larr; Zurück zu Damen / Herren</button>
     </div>
 
-    <!-- VIEW 3: JAHRES- & MONATSKALENDER -->
+    <!-- VIEW 3 -->
     <div id="view-step-3" class="card hidden">
       <div class="step-badge" id="badge-3">Schritt 3 von 5</div>
       <h2 class="step-title" id="title-3">Wählen Sie Jahr, Monat und Tag:</h2>
-
       <div class="cal-box">
-        <!-- 1. Jahr wechseln -->
         <div class="cal-section-label" id="lbl-cal-year">1. Jahr wählen</div>
         <div class="year-nav-row">
           <button class="cal-nav-btn" id="btn-prev-year" onclick="changeYear(-1)" aria-label="Vorheriges Jahr">&larr;</button>
           <div class="cal-year-display" id="calendar-year-label">2026</div>
           <button class="cal-nav-btn" id="btn-next-year" onclick="changeYear(1)" aria-label="Nächstes Jahr">&rarr;</button>
         </div>
-
-        <!-- 2. Alle 12 Monate als direkte Tasten -->
         <div class="cal-section-label" id="lbl-cal-month">2. Monat antippen</div>
         <div class="months-strip" id="months-strip"></div>
       </div>
-
-      <!-- 3. Tage des gewählten Monats -->
       <div class="active-month-banner" id="active-month-banner">Dezember 2026</div>
       <div class="weekdays" id="calendar-weekdays"></div>
       <div class="calendar-grid" id="calendar-days"></div>
-
       <button class="back-btn" id="back-3" onclick="goToStep(2)">&larr; Zurück zur Leistungs-Auswahl</button>
     </div>
 
-    <!-- VIEW 4: UHRZEIT AUSWÄHLEN -->
+    <!-- VIEW 4 -->
     <div id="view-step-4" class="card hidden">
       <div class="step-badge" id="badge-4">Schritt 4 von 5</div>
       <h2 class="step-title" id="title-4">Welche Uhrzeit passt Ihnen?</h2>
@@ -816,19 +779,33 @@
       <button class="back-btn" id="back-4" onclick="goToStep(3)">&larr; Zurück zum Kalender</button>
     </div>
 
-    <!-- VIEW 5: JA / NEIN BESTÄTIGUNG -->
+    <!-- VIEW 5: NAME + ZUSAMMENFASSUNG (MIT WOCHENTAG) + JA/NEIN -->
     <div id="view-step-5" class="card hidden">
       <div class="step-badge" id="badge-5">Schritt 5 von 5</div>
-      <h2 class="step-title" id="title-5">Möchten Sie diesen Termin verbindlich buchen?</h2>
+      <h2 class="step-title" id="title-5">Termin jetzt mit JA bestätigen?</h2>
+
+      <div class="name-input-box">
+        <label for="customer-name-input" id="lbl-name-input">Ihr Name (Vor- oder Nachname):</label>
+        <input
+          type="text"
+          id="customer-name-input"
+          class="name-input"
+          placeholder="z. B. Maria Müller"
+          autocomplete="name"
+          oninput="onNameInput(this.value)"
+        />
+        <p id="name-error" class="name-error hidden">Bitte geben Sie zuerst Ihren Namen ein.</p>
+      </div>
+
       <div class="summary-box" id="booking-summary"></div>
       <div class="yes-no-grid">
-        <button class="btn-yes" id="btn-yes" onclick="confirmBooking(true)">✔ JA, buchen</button>
-        <button class="btn-no" id="btn-no" onclick="confirmBooking(false)">✖ NEIN, zurück</button>
+        <button class="btn-yes" id="btn-yes" onclick="confirmBooking(true)">✔ JA, Termin buchen</button>
+        <button class="btn-no" id="btn-no" onclick="confirmBooking(false)">✖ NEIN, ändern</button>
       </div>
       <button class="back-btn" id="back-5" onclick="goToStep(4)">&larr; Zurück zur Uhrzeit</button>
     </div>
 
-    <!-- VIEW 6: FERTIG / BESTÄTIGT -->
+    <!-- VIEW 6 -->
     <div id="view-step-6" class="card hidden">
       <div class="step-badge" style="background:#dcfce7; color:#166534;" id="badge-6">Fertig</div>
       <h2 class="step-title" id="title-6">Ihr Termin ist bestätigt!</h2>
@@ -862,21 +839,25 @@
         calYearLabel: "1. Jahr wählen",
         calMonthLabel: "2. Monat antippen",
         weekdays: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
+        weekdaysFull: ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"],
         months: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
         monthsShort: ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"],
         back3: "← Zurück zu den Leistungen",
         step4Title: "Wählen Sie Ihre Wunsch-Uhrzeit:",
         back4: "← Zurück zum Kalender",
         step5Title: "Termin jetzt mit JA bestätigen?",
+        lblNameInput: "Ihr Name (Vor- oder Nachname):",
+        namePlaceholder: "z. B. Maria Müller",
+        nameError: "Bitte geben Sie zuerst Ihren Namen ein.",
         yes: "✔ JA, Termin buchen",
         no: "✖ NEIN, ändern",
         back5: "← Zurück zur Uhrzeit",
         doneBadge: "Bestätigt",
         doneTitle: "Vielen Dank! Ihr Termin ist eingetragen.",
         newBooking: "Neuen Termin buchen",
+        lblName: "Name",
         lblCategory: "Bereich",
         lblService: "Leistung",
-        lblPrice: "Preis",
         lblDate: "Datum",
         lblTime: "Uhrzeit",
         uhr: "Uhr",
@@ -917,21 +898,25 @@
         calYearLabel: "1. Odaberite godinu",
         calMonthLabel: "2. Dodirnite mjesec",
         weekdays: ["Pon", "Uto", "Sri", "Čet", "Pet", "Sub", "Ned"],
+        weekdaysFull: ["Nedjelja", "Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota"],
         months: ["Siječanj", "Veljača", "Ožujak", "Travanj", "Svibanj", "Lipanj", "Srpanj", "Kolovoz", "Rujan", "Listopad", "Studeni", "Prosinac"],
         monthsShort: ["Sij", "Velj", "Ožu", "Tra", "Svi", "Lip", "Srp", "Kol", "Ruj", "Lis", "Stu", "Pro"],
         back3: "← Natrag na usluge",
         step4Title: "Odaberite željeno vrijeme:",
         back4: "← Natrag na kalendar",
         step5Title: "Potvrđujete li ovaj termin s DA?",
+        lblNameInput: "Vaše ime (ime ili prezime):",
+        namePlaceholder: "npr. Marija Horvat",
+        nameError: "Molimo prvo upišite svoje ime.",
         yes: "✔ DA, rezerviraj",
         no: "✖ NE, promijeni",
         back5: "← Natrag na vrijeme",
         doneBadge: "Potvrđeno",
         doneTitle: "Hvala! Vaš termin je uspješno upisan.",
         newBooking: "Rezerviraj novi termin",
+        lblName: "Ime",
         lblCategory: "Kategorija",
         lblService: "Usluga",
-        lblPrice: "Cijena",
         lblDate: "Datum",
         lblTime: "Vrijeme",
         uhr: "sati",
@@ -972,21 +957,25 @@
         calYearLabel: "1. Choose year",
         calMonthLabel: "2. Tap month",
         weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        weekdaysFull: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
         months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
         monthsShort: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
         back3: "← Back to services",
         step4Title: "Choose your preferred time:",
         back4: "← Back to calendar",
         step5Title: "Confirm this appointment with YES?",
+        lblNameInput: "Your name (first or last name):",
+        namePlaceholder: "e.g. Jane Smith",
+        nameError: "Please enter your name first.",
         yes: "✔ YES, book now",
         no: "✖ NO, go back",
         back5: "← Back to time",
         doneBadge: "Confirmed",
         doneTitle: "Thank you! Your appointment is booked.",
         newBooking: "Book another appointment",
+        lblName: "Name",
         lblCategory: "Category",
         lblService: "Service",
-        lblPrice: "Price",
         lblDate: "Date",
         lblTime: "Time",
         uhr: "",
@@ -1027,21 +1016,25 @@
         calYearLabel: "1. Scegliete l'anno",
         calMonthLabel: "2. Toccate il mese",
         weekdays: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"],
+        weekdaysFull: ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"],
         months: ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"],
         monthsShort: ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"],
         back3: "← Torna ai servizi",
         step4Title: "Scegliete l'orario preferito:",
         back4: "← Torna al calendario",
         step5Title: "Confermare l'appuntamento con SÌ?",
+        lblNameInput: "Il vostro nome (nome o cognome):",
+        namePlaceholder: "es. Maria Rossi",
+        nameError: "Inserite prima il vostro nome.",
         yes: "✔ SÌ, prenota",
         no: "✖ NO, modifica",
         back5: "← Torna all'orario",
         doneBadge: "Confermato",
         doneTitle: "Grazie! Il vostro appuntamento è registrato.",
         newBooking: "Prenota un altro appuntamento",
+        lblName: "Nome",
         lblCategory: "Categoria",
         lblService: "Servizio",
-        lblPrice: "Prezzo",
         lblDate: "Data",
         lblTime: "Orario",
         uhr: "",
@@ -1070,6 +1063,7 @@
     const state = {
       lang: "de",
       step: 0,
+      userName: "",
       categoryKey: null,
       categoryLabel: "",
       service: "",
@@ -1078,22 +1072,29 @@
       viewMonth: todayNow.getMonth(),
       dateISO: "",
       dateDisplay: "",
+      dateWithWeekday: "",
       time: "",
       muted: false,
       lastSpokenText: ""
     };
 
-    // Kurze Voice-Erklärung im Start-View abrufen & vorlesen
+    function formatDateWithWeekday(dateISO, dateDisplay) {
+      const t = UI_TEXT[state.lang];
+      if (!dateISO) return dateDisplay || "";
+      const parts = dateISO.split("-");
+      if (parts.length !== 3) return dateDisplay || dateISO;
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const wd = t.weekdaysFull[dt.getDay()];
+      return `${wd}, ${dateDisplay}`;
+    }
+
     async function loadStartExplanation(autoSpeak = true) {
       const textEl = document.getElementById("start-voice-text");
       try {
         const res = await fetch("/api/explain", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            lang: state.lang,
-            step: 0
-          })
+          body: JSON.stringify({ lang: state.lang, step: 0 })
         });
         if (res.ok) {
           const data = await res.json();
@@ -1103,7 +1104,6 @@
           }
         }
       } catch (e) {
-        // Fallback: vorhandener Text im HTML
         state.lastSpokenText = textEl.textContent.trim();
       }
       if (!state.lastSpokenText) {
@@ -1169,6 +1169,9 @@
 
       document.getElementById("badge-5").textContent = t.stepOf.replace("{s}", "5");
       document.getElementById("title-5").textContent = t.step5Title;
+      document.getElementById("lbl-name-input").textContent = t.lblNameInput;
+      document.getElementById("customer-name-input").placeholder = t.namePlaceholder;
+      document.getElementById("name-error").textContent = t.nameError;
       document.getElementById("btn-yes").textContent = t.yes;
       document.getElementById("btn-no").textContent = t.no;
       document.getElementById("back-5").textContent = t.back5;
@@ -1176,6 +1179,17 @@
       document.getElementById("badge-6").textContent = t.doneBadge;
       document.getElementById("title-6").textContent = t.doneTitle;
       document.getElementById("btn-new-booking").querySelector("span").textContent = t.newBooking;
+    }
+
+    function onNameInput(val) {
+      state.userName = val.trim();
+      const errEl = document.getElementById("name-error");
+      if (state.userName) {
+        errEl.classList.add("hidden");
+      }
+      if (state.step === 5) {
+        renderSummary("booking-summary");
+      }
     }
 
     function goToStep(stepNum) {
@@ -1198,7 +1212,11 @@
       if (stepNum === 2) renderServices();
       if (stepNum === 3) renderCalendar();
       if (stepNum === 4) renderTimeSlots();
-      if (stepNum === 5) renderSummary("booking-summary");
+      if (stepNum === 5) {
+        document.getElementById("name-error").classList.add("hidden");
+        document.getElementById("customer-name-input").value = state.userName;
+        renderSummary("booking-summary");
+      }
       if (stepNum === 6) renderSummary("final-summary");
 
       fetchGeminiExplanation();
@@ -1237,7 +1255,6 @@
       });
     }
 
-    /* --- JAHRES- & MONATSKALENDER --- */
     function changeYear(delta) {
       const now = new Date();
       const minYear = now.getFullYear();
@@ -1329,6 +1346,7 @@
             const dd = String(day).padStart(2, "0");
             state.dateISO = `${state.viewYear}-${mm}-${dd}`;
             state.dateDisplay = `${dd}.${mm}.${state.viewYear}`;
+            state.dateWithWeekday = formatDateWithWeekday(state.dateISO, state.dateDisplay);
             goToStep(4);
           };
         }
@@ -1373,12 +1391,25 @@
       const t = UI_TEXT[state.lang];
       const box = document.getElementById(targetId);
       const timeFormatted = t.uhr ? `${state.time} ${t.uhr}` : state.time;
+      const dateFormatted = formatDateWithWeekday(state.dateISO, state.dateDisplay);
+      const nameRow = state.userName
+        ? `<div class="summary-row"><strong>${t.lblName}:</strong> <span>${escapeHtml(state.userName)}</span></div>`
+        : "";
       box.innerHTML = `
-        <div class="summary-row"><strong>${t.lblCategory}:</strong> <span>${state.categoryLabel}</span></div>
-        <div class="summary-row"><strong>${t.lblService}:</strong> <span>${state.service}</span></div>
-        <div class="summary-row"><strong>${t.lblDate}:</strong> <span>${state.dateDisplay}</span></div>
-        <div class="summary-row"><strong>${t.lblTime}:</strong> <span>${timeFormatted}</span></div>
+        ${nameRow}
+        <div class="summary-row"><strong>${t.lblCategory}:</strong> <span>${escapeHtml(state.categoryLabel)}</span></div>
+        <div class="summary-row"><strong>${t.lblService}:</strong> <span>${escapeHtml(state.service)}</span></div>
+        <div class="summary-row"><strong>${t.lblDate}:</strong> <span>${escapeHtml(dateFormatted)}</span></div>
+        <div class="summary-row"><strong>${t.lblTime}:</strong> <span>${escapeHtml(timeFormatted)}</span></div>
       `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     async function confirmBooking(accepted) {
@@ -1387,12 +1418,27 @@
         return;
       }
 
+      const inputEl = document.getElementById("customer-name-input");
+      const errEl = document.getElementById("name-error");
+      const userName = (inputEl ? inputEl.value : state.userName || "").trim();
+
+      if (!userName) {
+        errEl.classList.remove("hidden");
+        if (inputEl) inputEl.focus();
+        speakText(UI_TEXT[state.lang].nameError);
+        return;
+      }
+
+      state.userName = userName;
+      errEl.classList.add("hidden");
+
       try {
         const res = await fetch("/api/appointments", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             lang: state.lang,
+            user_name: state.userName,
             category: state.categoryLabel,
             service: state.service,
             date: state.dateISO,
@@ -1407,7 +1453,13 @@
         }
 
         if (!res.ok) {
-          throw new Error("Serverfehler");
+          let detail = "Serverfehler";
+          try {
+            const errData = await res.json();
+            if (errData && errData.detail) detail = errData.detail;
+          } catch (_) {}
+          alert(`Fehler beim Speichern (${res.status}): ${detail}`);
+          return;
         }
 
         goToStep(6);
@@ -1418,6 +1470,7 @@
 
     function resetBooking() {
       const now = new Date();
+      state.userName = "";
       state.categoryKey = null;
       state.categoryLabel = "";
       state.service = "";
@@ -1426,6 +1479,7 @@
       state.viewMonth = now.getMonth();
       state.dateISO = "";
       state.dateDisplay = "";
+      state.dateWithWeekday = "";
       state.time = "";
       goToStep(1);
     }
@@ -1441,6 +1495,7 @@
           body: JSON.stringify({
             lang: state.lang,
             step: state.step,
+            user_name: state.userName,
             category: state.categoryLabel,
             service: state.service,
             date: state.dateDisplay,
