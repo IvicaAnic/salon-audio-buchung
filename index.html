@@ -131,6 +131,47 @@
       }
     }
 
+    /* Start-Voice-Erklärungs-Box */
+    .start-voice-box {
+      background: #fffbeb;
+      border: 3px solid #f59e0b;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+
+    .start-voice-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-weight: 800;
+      font-size: 17px;
+      color: #92400e;
+    }
+
+    .start-voice-text {
+      margin: 0 0 14px;
+      font-size: 19px;
+      font-weight: 600;
+      color: #1e293b;
+      line-height: 1.45;
+    }
+
+    .start-voice-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .start-voice-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
     /* Fortschrittsanzeige */
     .step-badge {
       display: inline-block;
@@ -576,9 +617,24 @@
       <p id="header-subtitle">Einfache Terminbuchung mit Sprach-Erklärung</p>
     </div>
 
-    <!-- VIEW 0: SPRACHAUSWAHL MIT KLAREN FLAGGEN-GRAFIKEN -->
+    <!-- VIEW 0: SPRACHAUSWAHL MIT KLAREN FLAGGEN-GRAFIKEN & KURZER VOICE-ERKLÄRUNG -->
     <div id="view-lang" class="card">
       <div class="step-badge">Start</div>
+
+      <!-- Kurze Voice-Erklärung im Start-View -->
+      <div class="start-voice-box" aria-live="polite">
+        <div class="start-voice-header">
+          <span>🔊 Wie funktioniert die App? (Sprach-Erklärung)</span>
+        </div>
+        <p id="start-voice-text" class="start-voice-text">
+          Willkommen beim Salon Schnittpunkt. Diese App hilft Ihnen Schritt für Schritt bei der Terminbuchung und liest Ihnen alles laut vor. Tippen Sie jetzt einfach auf Ihre Sprache.
+        </p>
+        <div class="start-voice-actions">
+          <button type="button" class="small-action-btn" onclick="playStartExplanation()">▶️ Erklärung anhören</button>
+          <button type="button" id="btn-start-mute" class="small-action-btn" onclick="toggleMute()">🔇 Ton ausschalten</button>
+        </div>
+      </div>
+
       <h2 class="step-title">Bitte wählen Sie Ihre Sprache:<br><span style="font-size:19px; font-weight:600; color:#475569;">Odaberite jezik • Choose language • Scegli la lingua</span></h2>
       <div class="lang-grid">
         <!-- Deutsch -->
@@ -593,14 +649,68 @@
 
         <!-- Kroatisch -->
         <button class="lang-btn" onclick="selectLanguage('hr')">
-          <svg class="flag-icon" viewBox="0 0 60 36" aria-hidden="true">
-            <rect width="60" height="12" y="0" fill="#FF0000"/>
-            <rect width="60" height="12" y="12" fill="#FFFFFF"/>
-            <rect width="60" height="12" y="24" fill="#171796"/>
-            <rect x="24" y="10" width="12" height="14" rx="2" fill="#FF0000" stroke="#FFFFFF" stroke-width="1"/>
-            <rect x="27" y="13" width="3" height="3" fill="#FFFFFF"/>
-            <rect x="30" y="16" width="3" height="3" fill="#FFFFFF"/>
-            <rect x="27" y="19" width="3" height="3" fill="#FFFFFF"/>
+          <svg class="flag-icon" viewBox="0 0 120 60" aria-label="Hrvatska zastava s grbom">
+            <!-- Rot-Weiß-Blau -->
+            <rect width="120" height="20" y="0" fill="#FF0000"/>
+            <rect width="120" height="20" y="20" fill="#FFFFFF"/>
+            <rect width="120" height="20" y="40" fill="#171796"/>
+            <!-- Krone / 5 historische Wappen (Kroatien alt, Dubrovnik, Dalmatien, Istrien, Slawonien) -->
+            <g transform="translate(46, 3)">
+              <rect x="0" y="6" width="5.5" height="7" rx="1" fill="#1E3A8A" stroke="#FF0000" stroke-width="0.6"/>
+              <rect x="5.5" y="3" width="5.5" height="9" rx="1" fill="#1D4ED8" stroke="#FF0000" stroke-width="0.6"/>
+              <rect x="11" y="1" width="6" height="10.5" rx="1" fill="#0284C7" stroke="#FF0000" stroke-width="0.6"/>
+              <rect x="17" y="3" width="5.5" height="9" rx="1" fill="#1E3A8A" stroke="#FF0000" stroke-width="0.6"/>
+              <rect x="22.5" y="6" width="5.5" height="7" rx="1" fill="#0284C7" stroke="#FF0000" stroke-width="0.6"/>
+              <!-- Goldene Akzente in der Krone -->
+              <circle cx="2.75" cy="9" r="1.2" fill="#FACC15"/>
+              <rect x="6.5" y="5" width="3.5" height="1.5" fill="#DC2626"/>
+              <rect x="6.5" y="8" width="3.5" height="1.5" fill="#DC2626"/>
+              <circle cx="14" cy="5.5" r="1.5" fill="#FACC15"/>
+              <circle cx="19.75" cy="7.5" r="1.4" fill="#FACC15"/>
+              <circle cx="25.25" cy="9" r="1.2" fill="#FACC15"/>
+            </g>
+            <!-- Hauptwappen: 5x5 Rot-Weiß-Schachbrett (oben links Rot) -->
+            <g transform="translate(47, 15)">
+              <defs>
+                <clipPath id="hr-shield-clip">
+                  <path d="M0,0 H26 V18 C26,25 13,30 13,30 C13,30 0,25 0,18 Z"/>
+                </clipPath>
+              </defs>
+              <path d="M0,0 H26 V18 C26,25 13,30 13,30 C13,30 0,25 0,18 Z" fill="#FFFFFF"/>
+              <g clip-path="url(#hr-shield-clip)">
+                <!-- Zeile 0: R W R W R -->
+                <rect x="0" y="0" width="5.2" height="6" fill="#FF0000"/>
+                <rect x="5.2" y="0" width="5.2" height="6" fill="#FFFFFF"/>
+                <rect x="10.4" y="0" width="5.2" height="6" fill="#FF0000"/>
+                <rect x="15.6" y="0" width="5.2" height="6" fill="#FFFFFF"/>
+                <rect x="20.8" y="0" width="5.2" height="6" fill="#FF0000"/>
+                <!-- Zeile 1: W R W R W -->
+                <rect x="0" y="6" width="5.2" height="6" fill="#FFFFFF"/>
+                <rect x="5.2" y="6" width="5.2" height="6" fill="#FF0000"/>
+                <rect x="10.4" y="6" width="5.2" height="6" fill="#FFFFFF"/>
+                <rect x="15.6" y="6" width="5.2" height="6" fill="#FF0000"/>
+                <rect x="20.8" y="6" width="5.2" height="6" fill="#FFFFFF"/>
+                <!-- Zeile 2: R W R W R -->
+                <rect x="0" y="12" width="5.2" height="6" fill="#FF0000"/>
+                <rect x="5.2" y="12" width="5.2" height="6" fill="#FFFFFF"/>
+                <rect x="10.4" y="12" width="5.2" height="6" fill="#FF0000"/>
+                <rect x="15.6" y="12" width="5.2" height="6" fill="#FFFFFF"/>
+                <rect x="20.8" y="12" width="5.2" height="6" fill="#FF0000"/>
+                <!-- Zeile 3: W R W R W -->
+                <rect x="0" y="18" width="5.2" height="6" fill="#FFFFFF"/>
+                <rect x="5.2" y="18" width="5.2" height="6" fill="#FF0000"/>
+                <rect x="10.4" y="18" width="5.2" height="6" fill="#FFFFFF"/>
+                <rect x="15.6" y="18" width="5.2" height="6" fill="#FF0000"/>
+                <rect x="20.8" y="18" width="5.2" height="6" fill="#FFFFFF"/>
+                <!-- Zeile 4: R W R W R -->
+                <rect x="0" y="24" width="5.2" height="6" fill="#FF0000"/>
+                <rect x="5.2" y="24" width="5.2" height="6" fill="#FFFFFF"/>
+                <rect x="10.4" y="24" width="5.2" height="6" fill="#FF0000"/>
+                <rect x="15.6" y="24" width="5.2" height="6" fill="#FFFFFF"/>
+                <rect x="20.8" y="24" width="5.2" height="6" fill="#FF0000"/>
+              </g>
+              <path d="M0,0 H26 V18 C26,25 13,30 13,30 C13,30 0,25 0,18 Z" fill="none" stroke="#FF0000" stroke-width="1.2"/>
+            </g>
           </svg>
           <span>Hrvatski</span>
         </button>
@@ -973,6 +1083,52 @@
       lastSpokenText: ""
     };
 
+    // Kurze Voice-Erklärung im Start-View abrufen & vorlesen
+    async function loadStartExplanation(autoSpeak = true) {
+      const textEl = document.getElementById("start-voice-text");
+      try {
+        const res = await fetch("/api/explain", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            lang: state.lang,
+            step: 0
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.text) {
+            state.lastSpokenText = data.text;
+            textEl.textContent = data.text;
+          }
+        }
+      } catch (e) {
+        // Fallback: vorhandener Text im HTML
+        state.lastSpokenText = textEl.textContent.trim();
+      }
+      if (!state.lastSpokenText) {
+        state.lastSpokenText = textEl.textContent.trim();
+      }
+      if (autoSpeak && !state.muted) {
+        speakText(state.lastSpokenText);
+      }
+    }
+
+    function playStartExplanation() {
+      if (state.muted) {
+        state.muted = false;
+        updateMuteButton();
+      }
+      const textEl = document.getElementById("start-voice-text");
+      const text = state.lastSpokenText || textEl.textContent.trim();
+      state.lastSpokenText = text;
+      speakText(text);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadStartExplanation(true);
+    });
+
     function selectLanguage(lang) {
       state.lang = lang;
       if ("speechSynthesis" in window) {
@@ -1032,7 +1188,8 @@
       }
 
       if (stepNum === 0) {
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        loadStartExplanation(true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
 
@@ -1108,12 +1265,10 @@
       const todayDate = now.getDate();
       const maxYear = currentYear + 3;
 
-      // Jahr anzeigen & Pfeile aktivieren/deaktivieren
       document.getElementById("calendar-year-label").textContent = String(state.viewYear);
       document.getElementById("btn-prev-year").disabled = state.viewYear <= currentYear;
       document.getElementById("btn-next-year").disabled = state.viewYear >= maxYear;
 
-      // Alle 12 Monate des gewählten Jahres als direkte Tasten darstellen
       const monthsStrip = document.getElementById("months-strip");
       monthsStrip.innerHTML = "";
       t.monthsShort.forEach((mShort, idx) => {
@@ -1131,7 +1286,6 @@
         monthsStrip.appendChild(btn);
       });
 
-      // Aktuellen Monat + Jahr über dem Tages-Gitter anzeigen
       document.getElementById("active-month-banner").textContent = `${t.months[state.viewMonth]} ${state.viewYear}`;
 
       const weekdaysEl = document.getElementById("calendar-weekdays");
@@ -1333,8 +1487,15 @@
     function updateMuteButton() {
       const t = UI_TEXT[state.lang];
       const btn = document.getElementById("btn-mute");
-      btn.textContent = state.muted ? t.unmute : t.mute;
-      btn.classList.toggle("active-mute", state.muted);
+      if (btn) {
+        btn.textContent = state.muted ? t.unmute : t.mute;
+        btn.classList.toggle("active-mute", state.muted);
+      }
+      const startBtn = document.getElementById("btn-start-mute");
+      if (startBtn) {
+        startBtn.textContent = state.muted ? t.unmute : t.mute;
+        startBtn.classList.toggle("active-mute", state.muted);
+      }
     }
   </script>
 </body>

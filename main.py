@@ -84,6 +84,7 @@ def format_date_with_weekday(date_str: Optional[str], lang: str) -> str:
 
 FALLBACK_TEXTS = {
     "de": {
+        0: "Willkommen beim Salon Schnittpunkt. Diese App hilft Ihnen Schritt für Schritt bei der Terminbuchung und liest Ihnen alles laut vor. Tippen Sie jetzt einfach auf Ihre Sprache.",
         1: "Willkommen im Salon Schnittpunkt. Bitte wählen Sie zuerst aus, ob der Termin für Damen oder für Herren ist. Tippen Sie dazu einfach auf eine der beiden großen Tasten.",
         2: "Sie haben {category} gewählt. Bitte wählen Sie jetzt die gewünschte Leistung aus, zum Beispiel Waschen und Schneiden oder Färben.",
         3: "Sehr gut. Wählen Sie nun im Kalender Ihren Wunschtag aus. Sie können oben auch das Jahr und den Monat wechseln oder zur Jahresübersicht mit allen 12 Monaten umschalten.",
@@ -92,6 +93,7 @@ FALLBACK_TEXTS = {
         6: "Vielen Dank! Ihr Termin am {date} um {time} Uhr wurde erfolgreich eingetragen. Wir freuen uns auf Ihren Besuch!"
     },
     "hr": {
+        0: "Dobrodošli u salon Schnittpunkt. Ova aplikacija vam korak po korak pomaže rezervirati termin i sve vam čita naglas. Sada jednostavno dodirnite svoj jezik.",
         1: "Dobrodošli u salon Schnittpunkt. Molimo prvo odaberite je li termin za žene ili za muškarce. Jednostavno dodirnite jednu od dvije velike tipke.",
         2: "Odabrali ste {category}. Sada odaberite željenu uslugu, na primjer pranje i šišanje ili bojanje.",
         3: "Odlično. Sada u kalendaru odaberite željeni dan. Na vrhu također možete promijeniti godinu i mjesec ili otvoriti godišnji pregled svih 12 mjeseci.",
@@ -100,6 +102,7 @@ FALLBACK_TEXTS = {
         6: "Hvala vam! Vaš termin na dan {date} u {time} sati je uspješno spremljen. Veselimo se vašem dolasku!"
     },
     "en": {
+        0: "Welcome to Salon Schnittpunkt. This app guides you step by step through booking an appointment and reads everything aloud. Simply tap your language now.",
         1: "Welcome to Salon Schnittpunkt. First, please choose whether the appointment is for Women or Men by tapping one of the two large buttons.",
         2: "You selected {category}. Now please choose the desired service, such as Wash and Cut or Coloring.",
         3: "Great. Now select your preferred day on the calendar. At the top, you can also change the year and month or switch to the full 12-month year overview.",
@@ -108,6 +111,7 @@ FALLBACK_TEXTS = {
         6: "Thank you! Your appointment on {date} at {time} has been successfully booked. We look forward to seeing you!"
     },
     "it": {
+        0: "Benvenuti al Salone Schnittpunkt. Questa app vi guida passo dopo passo nella prenotazione e legge tutto ad alta voce. Ora toccate semplicemente la vostra lingua.",
         1: "Benvenuti al Salone Schnittpunkt. Per prima cosa scegliete se l'appuntamento è per Donna o Uomo toccando uno dei due grandi pulsanti.",
         2: "Avete scelto {category}. Ora scegliete il servizio desiderato, ad esempio Lavaggio e Taglio oppure Colore.",
         3: "Ottimo. Ora selezionate nel calendario il giorno desiderato. In alto potete anche cambiare l'anno e il mese oppure aprire la vista annuale con tutti i 12 mesi.",
@@ -158,6 +162,7 @@ async def api_explain(req: ExplainRequest):
         return JSONResponse({"text": fallback_text, "source": "fallback"})
 
     step_descriptions = {
+        0: "Startseite (Sprachauswahl): Erkläre dem Nutzer ganz kurz in 2 bis 3 freundlichen Sätzen, wie die App funktioniert (Schritt-für-Schritt-Terminbuchung mit großen Tasten und Vorlese-Funktion) und dass er jetzt einfach auf seine Sprache tippen soll.",
         1: "Schritt 1 von 5: Auswahl ob Damen- oder Herrenfriseur.",
         2: f"Schritt 2 von 5: Auswahl der Friseur-Leistung (gewählt: {req.category}).",
         3: f"Schritt 3 von 5: Auswahl von Jahr, Monat und Tag im Kalender (gewählt: {req.category}, {req.service}). Hinweis für den Nutzer: Man kann oben auch das Jahr und den Monat wechseln oder zur Jahresübersicht aller 12 Monate umschalten und dann einen freien Tag antippen.",
