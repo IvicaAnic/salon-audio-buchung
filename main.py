@@ -146,6 +146,97 @@ def build_fallback(req: ExplainRequest, date_with_day: str) -> str:
     )
 
 
+SALON_HTML = """<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salon Schnittpunkt – Gebuchte Termine</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 24px; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .top { margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .top a { color: #0f4c81; font-weight: 700; text-decoration: none; background: #e0f2fe; padding: 8px 14px; border-radius: 10px; }
+    .card { background: #ffffff; border-radius: 18px; padding: 22px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08); }
+    .header { background: #0f172a; color: #fff; border-radius: 16px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .header h1 { margin: 0; font-size: 26px; }
+    .btn-refresh { background: #0ea5e9; color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 17px; }
+    th, td { text-align: left; padding: 14px 12px; border-bottom: 1px solid #e2e8f0; }
+    th { color: #334155; font-weight: 800; }
+    .badge-lang { background: #e2e8f0; color: #0f172a; font-weight: 800; padding: 4px 10px; border-radius: 999px; font-size: 14px; }
+    .btn-cancel { background: #fee2e2; color: #b91c1c; border: 1.5px solid #fca5a5; padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a href="/">&larr; Zurück zur Kunden-Ansicht</a>
+      <span>Übersicht für das Salon-Team</span>
+    </div>
+    <div class="card">
+      <div class="header">
+        <h1>Salon Schnittpunkt – Gebuchte Termine</h1>
+        <button class="btn-refresh" onclick="loadAppointments()">&#8635; Aktualisieren</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Datum</th>
+            <th>Uhrzeit</th>
+            <th>Kunde / Name</th>
+            <th>Bereich</th>
+            <th>Leistung</th>
+            <th>Sprache</th>
+            <th>Aktion</th>
+          </tr>
+        </thead>
+        <tbody id="appointments-body">
+          <tr><td colspan="7">Lade Termine...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    function escapeHtml(s) {
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+    async function loadAppointments() {
+      const tbody = document.getElementById("appointments-body");
+      try {
+        const res = await fetch("/api/appointments");
+        const data = await res.json();
+        const rows = data.appointments || [];
+        if (!rows.length) {
+          tbody.innerHTML = "<tr><td colspan=\"7\">Keine gebuchten Termine vorhanden.</td></tr>";
+          return;
+        }
+        tbody.innerHTML = rows.map(r => `
+          <tr>
+            <td><strong>${escapeHtml(r.date_with_weekday || r.date)}</strong></td>
+            <td><strong>${escapeHtml(r.time)} Uhr</strong></td>
+            <td><strong>${escapeHtml(r.user_name || "–")}</strong></td>
+            <td>${escapeHtml(r.category)}</td>
+            <td>${escapeHtml(r.service)}</td>
+            <td><span class="badge-lang">${escapeHtml((r.lang || "de").toUpperCase())}</span></td>
+            <td><button class="btn-cancel" onclick="cancelAppointment(${r.id})">Stornieren</button></td>
+          </tr>
+        `).join("");
+      } catch (e) {
+        tbody.innerHTML = "<tr><td colspan=\"7\">Fehler beim Laden der Termine.</td></tr>";
+      }
+    }
+    async function cancelAppointment(id) {
+      await fetch(`/api/appointments/${id}`, { method: "DELETE" });
+      loadAppointments();
+    }
+    loadAppointments();
+  </script>
+</body>
+</html>
+"""
+
+
 @app.get("/", response_class=HTMLResponse)
 async def get_index():
     with open("index.html", "r", encoding="utf-8") as f:
@@ -154,8 +245,10 @@ async def get_index():
 
 @app.get("/salon", response_class=HTMLResponse)
 async def get_salon():
-    with open("salon.html", "r", encoding="utf-8") as f:
-        return f.read()
+    if os.path.exists("salon.html"):
+        with open("salon.html", "r", encoding="utf-8") as f:
+            return f.read()
+    return SALON_HTML
 
 
 @app.post("/api/explain")
