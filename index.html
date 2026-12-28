@@ -633,6 +633,92 @@
     .hidden {
       display: none !important;
     }
+  
+    .meta-separator {
+      max-width: 1020px;
+      margin: 44px auto 16px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .meta-separator::before,
+    .meta-separator::after {
+      content: "";
+      flex: 1;
+      height: 2px;
+      background: repeating-linear-gradient(90deg, #94a3b8 0 8px, transparent 8px 14px);
+    }
+    .developer-footer {
+      max-width: 1020px;
+      margin: 0 auto 48px;
+      padding: 24px;
+      border-radius: 18px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 2px dashed #475569;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    .dev-badge {
+      display: inline-block;
+      background: #334155;
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .developer-footer h2 { margin: 0 0 6px; font-size: 24px; color: #ffffff; }
+    .dev-role { margin: 0 0 6px; color: #93c5fd; font-weight: 600; }
+    .dev-contact { margin: 0 0 12px; color: #cbd5e1; font-size: 14px; }
+    .dev-profile { margin: 0 0 14px; color: #e2e8f0; }
+    .dev-skills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .dev-skills span {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+    .dev-availability {
+      display: inline-block;
+      background: #15803d;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      margin: 0 0 14px;
+      font-size: 14px;
+    }
+    .dev-offer {
+      background: #172554;
+      border: 1px solid #3b82f6;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      color: #dbeafe;
+    }
+    .dev-gemini-box {
+      background: #1e3a8a;
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #eff6ff;
+    }
+    .dev-gemini-box h3 { margin: 0 0 6px; font-size: 18px; color: #ffffff; }
+    .dev-gemini-box p { margin: 0 0 8px; font-size: 14px; }
+    .dev-gemini-box p:last-child { margin-bottom: 0; }
+    .dev-gemini-box a { color: #fde68a; font-weight: 700; }
+
   </style>
 </head>
 <body>
@@ -1553,5 +1639,50 @@
       }
     }
   </script>
+
+<div class="meta-separator" role="separator" aria-label="Entwickler- und KI-Hinweis (nicht Teil der Buchungsfunktion)">
+  <span>Entwickler- &amp; KI-Hinweis (keine Buchungsfunktion)</span>
+</div>
+<aside class="developer-footer" aria-label="Entwicklerprofil und Google-Gemini-Integration">
+  <div class="dev-badge">Hinweis: Kein Bestandteil der Salon-Terminbuchung</div>
+  <h2>Ivica Anic</h2>
+  <p class="dev-role">Softwareentwickler &amp; KI-Spezialist &bull; 25 Jahre Software-Ingenieur &bull; 3 Jahre KI-Entwickler</p>
+  <p class="dev-contact">Handy: +4915235862002 &bull; E-Mail: delfa.anic@gmail.com</p>
+  <p class="dev-profile">
+    <strong>Kurzprofil:</strong> Erfahrener IT-Spezialist und Software-Architekt mit &uuml;ber 20 Jahren Praxiserfahrung in der Full-Stack-Entwicklung, Systemintegration und Qualit&auml;tssicherung unternehmenskritischer IT-Systeme. Spezialisiert auf die nahtlose Integration von KI-Sprachassistenten in bestehende Unternehmenslandschaften, skalierbare Backend- und Datenarchitekturen, automatisierte Qualit&auml;tssicherung sowie stabile Cloud-Infrastrukturen und Systemadministration.
+  </p>
+  <div class="dev-skills">
+    <span>Google Gemini AI &amp; Sprachassistenten</span>
+    <span>Python</span>
+    <span>C / C++</span>
+    <span>Java (Spring Boot, Quarkus)</span>
+    <span>.NET / C#</span>
+    <span>Angular &amp; React</span>
+    <span>Automatisierte Tests, Swagger &amp; Postman</span>
+    <span>Big Data &amp; Snowflake</span>
+    <span>Apache Kafka &amp; MQTT</span>
+    <span>Informatica ETL &amp; SSIS</span>
+    <span>SQL Server &amp; Stored Procedures</span>
+    <span>Oracle PL/SQL</span>
+    <span>PostgreSQL</span>
+    <span>Linux-Administration &amp; Troubleshooting</span>
+    <span>Windows, Active Directory &amp; DHCP</span>
+    <span>AWS, Azure, Kubernetes &amp; Docker</span>
+    <span>Terraform</span>
+    <span>CI/CD-Pipelines (Jenkins &amp; GitHub Actions)</span>
+  </div>
+  <p class="dev-availability">Verf&uuml;gbar ab sofort: Festanstellung oder Freelancer</p>
+  <div class="dev-offer">
+    <strong>Produktangebot:</strong> Google Gemini Sprachassistent &amp; KI-Dokumenten-Assistent &ndash; Integration &amp; Anpassung in bestehende IT-Landschaften f&uuml;r automatisierten 24/7-Support.
+  </div>
+  <div class="dev-gemini-box">
+    <h3>Google Gemini KI-Multi-Dokumenten-Assistent</h3>
+    <p>Durchsucht gleichzeitig PDF, Excel (.xlsx), CSV &amp; Word (.docx) per Sprache &bull; Demo: <a href="https://gemini-support-assistant.onrender.com" target="_blank" rel="noopener noreferrer">gemini-support-assistant.onrender.com</a></p>
+    <p class="dev-gemini-integration">
+      <strong>Google-Gemini-Integration in dieser App:</strong> In <em>Salon Schnittpunkt</em> ist Google Gemini &uuml;ber das Backend (<code>/api/explain</code> mit <code>gemini-2.5-flash</code>) angebunden, um Schritt-Erkl&auml;rungen und Best&auml;tigungen in Deutsch, Kroatisch, Englisch und Italienisch zu formulieren (mit automatischem Fallback, falls kein API-Schl&uuml;ssel gesetzt ist). Die eigentliche Terminbuchung und Datenbankverwaltung (SQLite) laufen unabh&auml;ngig davon.
+    </p>
+  </div>
+</aside>
+
 </body>
 </html>
