@@ -58,7 +58,7 @@ FALLBACK_TEXTS = {
     "de": {
         1: "Willkommen im Salon Schnittpunkt. Bitte wählen Sie zuerst aus, ob der Termin für Damen oder für Herren ist. Tippen Sie dazu einfach auf eine der beiden großen Tasten.",
         2: "Sie haben {category} gewählt. Bitte wählen Sie jetzt die gewünschte Leistung aus, zum Beispiel Waschen und Schneiden oder Färben.",
-        3: "Sehr gut. Wählen Sie nun im Kalender den gewünschten Tag im aktuellen Monat aus. Freie Tage sind gut sichtbar.",
+        3: "Sehr gut. Wählen Sie nun im Kalender Ihren Wunschtag aus. Sie können oben auch das Jahr und den Monat wechseln oder zur Jahresübersicht mit allen 12 Monaten umschalten.",
         4: "Sie haben den {date} gewählt. Bitte tippen Sie jetzt auf Ihre Wunsch-Uhrzeit.",
         5: "Fast geschafft! Sie möchten einen Termin für {category}, {service}, am {date} um {time} Uhr buchen. Bitte bestätigen Sie mit Ja oder tippen Sie auf Nein zum Abbrechen.",
         6: "Vielen Dank! Ihr Termin am {date} um {time} Uhr wurde erfolgreich eingetragen. Wir freuen uns auf Ihren Besuch!"
@@ -66,7 +66,7 @@ FALLBACK_TEXTS = {
     "hr": {
         1: "Dobrodošli u salon Schnittpunkt. Molimo prvo odaberite je li termin za žene ili za muškarce. Jednostavno dodirnite jednu od dvije velike tipke.",
         2: "Odabrali ste {category}. Sada odaberite željenu uslugu, na primjer pranje i šišanje ili bojanje.",
-        3: "Odlično. Sada u kalendaru odaberite željeni dan u tekućem mjesecu.",
+        3: "Odlično. Sada u kalendaru odaberite željeni dan. Na vrhu također možete promijeniti godinu i mjesec ili otvoriti godišnji pregled svih 12 mjeseci.",
         4: "Odabrali ste datum {date}. Sada dodirnite željeno vrijeme termina.",
         5: "Skoro gotovo! Želite rezervirati termin za {category}, {service}, dana {date} u {time} sati. Molimo potvrdite s Da ili dodirnite Ne za odustajanje.",
         6: "Hvala vam! Vaš termin dana {date} u {time} sati je uspješno spremljen. Veselimo se vašem dolasku!"
@@ -74,7 +74,7 @@ FALLBACK_TEXTS = {
     "en": {
         1: "Welcome to Salon Schnittpunkt. First, please choose whether the appointment is for Women or Men by tapping one of the two large buttons.",
         2: "You selected {category}. Now please choose the desired service, such as Wash and Cut or Coloring.",
-        3: "Great. Now select your preferred day of the current month on the calendar.",
+        3: "Great. Now select your preferred day on the calendar. At the top, you can also change the year and month or switch to the full 12-month year overview.",
         4: "You selected {date}. Please tap on your preferred time slot now.",
         5: "Almost done! You want to book an appointment for {category}, {service}, on {date} at {time}. Please confirm with Yes or tap No to cancel.",
         6: "Thank you! Your appointment on {date} at {time} has been successfully booked. We look forward to seeing you!"
@@ -82,7 +82,7 @@ FALLBACK_TEXTS = {
     "it": {
         1: "Benvenuti al Salone Schnittpunkt. Per prima cosa scegliete se l'appuntamento è per Donna o Uomo toccando uno dei due grandi pulsanti.",
         2: "Avete scelto {category}. Ora scegliete il servizio desiderato, ad esempio Lavaggio e Taglio oppure Colore.",
-        3: "Ottimo. Ora selezionate nel calendario il giorno desiderato del mese corrente.",
+        3: "Ottimo. Ora selezionate nel calendario il giorno desiderato. In alto potete anche cambiare l'anno e il mese oppure aprire la vista annuale con tutti i 12 mesi.",
         4: "Avete scelto il {date}. Ora toccate l'orario che preferite.",
         5: "Quasi fatto! Desiderate prenotare un appuntamento per {category}, {service}, il {date} alle ore {time}. Confermate con Sì oppure toccate No per annullare.",
         6: "Grazie mille! Il vostro appuntamento del {date} alle ore {time} è stato registrato con successo. Vi aspettiamo!"
@@ -131,7 +131,7 @@ async def api_explain(req: ExplainRequest):
     step_descriptions = {
         1: "Schritt 1 von 5: Auswahl ob Damen- oder Herrenfriseur.",
         2: f"Schritt 2 von 5: Auswahl der Friseur-Leistung (gewählt: {req.category}).",
-        3: f"Schritt 3 von 5: Auswahl des Tages im Kalender des aktuellen Monats (gewählt: {req.category}, {req.service}).",
+        3: f"Schritt 3 von 5: Auswahl von Jahr, Monat und Tag im Kalender (gewählt: {req.category}, {req.service}). Hinweis für den Nutzer: Man kann oben auch das Jahr und den Monat wechseln oder zur Jahresübersicht aller 12 Monate umschalten und dann einen freien Tag antippen.",
         4: f"Schritt 4 von 5: Auswahl der Uhrzeit (gewählt: {req.category}, {req.service}, Datum: {req.date}).",
         5: f"Schritt 5 von 5: Abschließende Bestätigung mit Ja oder Nein (gewählt: {req.category}, {req.service}, Datum: {req.date}, Uhrzeit: {req.time}).",
         6: f"Buchung abgeschlossen: Termin am {req.date} um {req.time} Uhr für {req.category} ({req.service}) ist bestätigt."
@@ -141,9 +141,9 @@ async def api_explain(req: ExplainRequest):
     prompt = f"""
 Du bist ein freundlicher, geduldiger Sprach-Assistent für ältere Menschen in einem Friseursalon ("Salon Schnittpunkt").
 Der Nutzer bedient die App ausschließlich über große Tasten auf dem Bildschirm (KEINE Spracheingabe!).
-Erkläre in maximal 2 kurzen, sehr einfachen und herzlichen Sätzen:
+Erkläre in maximal 2 bis 3 kurzen, sehr einfachen und herzlichen Sätzen:
 1. Wo sich der Nutzer gerade in der Terminbuchung befindet.
-2. Was er jetzt auf dem Bildschirm tun soll.
+2. Was er jetzt auf dem Bildschirm tun soll (falls es Schritt 3 ist, erwähne unbedingt ausdrücklich, dass man oben auch Jahr und Monat wechseln oder alle 12 Monate im Jahr anzeigen kann).
 
 WICHTIG:
 - Antworte ausschließlich in folgender Sprache: {LANG_NAMES[lang]}.
@@ -160,7 +160,7 @@ Aktueller Zustand: {current_context}
             contents=prompt,
             config=types.GenerateContentConfig(
                 temperature=0.3,
-                max_output_tokens=140,
+                max_output_tokens=160,
             ),
         )
         text = (response.text or "").strip()
