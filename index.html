@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salon Schnittpunkt – Terminbuchung mit Sprachausgabe</title>
+  <style>
+    :root {
+      --primary: #1e293b;
+      --accent: #0f4c81;
+      --accent-hover: #0a355c;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --yes: #15803d;
+      --yes-hover: #166534;
+      --no: #b91c1c;
+      --no-hover: #991b1b;
+      --back: #e2e8f0;
+      --focus: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 20px;
+      line-height: 1.5;
+    }
+
+    .top-bar {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 12px 16px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    .top-bar a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #e0f2fe;
+    }
+
+    .container {
+      max-width: 840px;
+      margin: 12px auto 40px;
+      padding: 0 16px;
+    }
+
+    .header-card {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 24px 20px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.15);
+    }
+
+    .header-card h1 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 800;
+    }
+
+    .header-card p {
+      margin: 0;
+      font-size: clamp(16px, 2.8vw, 19px);
+      color: #cbd5e1;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 22px 20px;
+      margin-top: 18px;
+      border: 2px solid var(--border);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .audio-box {
+      background: #fffbeb;
+      border: 3px solid #f59e0b;
+    }
+
+    .audio-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-weight: 800;
+      font-size: 17px;
+      color: #92400e;
+    }
+
+    .audio-text {
+      font-size: clamp(20px, 3.2vw, 23px);
+      font-weight: 600;
+      color: #1e293b;
+      margin: 0 0 16px;
+      min-height: 62px;
+    }
+
+    .audio-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .audio-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .start-voice-box {
+      background: #fffbeb;
+      border: 3px solid #f59e0b;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+
+    .start-voice-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-weight: 800;
+      font-size: 17px;
+      color: #92400e;
+    }
+
+    .start-voice-text {
+      margin: 0 0 14px;
+      font-size: 19px;
+      font-weight: 600;
+      color: #1e293b;
+      line-height: 1.45;
+    }
+
+    .start-voice-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .start-voice-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e3a8a;
+      font-weight: 800;
+      font-size: 17px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .step-title {
+      margin: 0 0 18px;
+      font-size: clamp(24px, 4vw, 30px);
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .big-btn {
+      width: 100%;
+      min-height: 82px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      font-size: clamp(20px, 3.3vw, 24px);
+      font-weight: 800;
+      border-radius: 16px;
+      border: 3px solid var(--accent);
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: left;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .big-btn:hover, .big-btn:focus-visible {
+      background: #eff6ff;
+      outline: 4px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .big-btn:active {
+      transform: scale(0.99);
+    }
+
+    .big-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .big-btn.primary:hover, .big-btn.primary:focus-visible {
+      background: var(--accent-hover);
+    }
+
+    .btn-sub {
+      display: block;
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .price-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #dbeafe;
+      color: #1e3a8a;
+      font-size: clamp(20px, 3vw, 23px);
+      font-weight: 900;
+      padding: 8px 14px;
+      border-radius: 12px;
+      white-space: nowrap;
+      border: 2px solid #93c5fd;
+    }
+
+    .small-action-btn {
+      min-height: 58px;
+      padding: 12px 18px;
+      font-size: 19px;
+      font-weight: 700;
+      border-radius: 14px;
+      border: 2px solid var(--primary);
+      background: #ffffff;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .small-action-btn:hover, .small-action-btn:focus-visible {
+      background: #f1f5f9;
+      outline: 3px solid var(--focus);
+    }
+
+    .small-action-btn.active-mute {
+      background: #fee2e2;
+      border-color: #b91c1c;
+      color: #991b1b;
+    }
+
+    .lang-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .lang-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lang-btn {
+      min-height: 92px;
+      padding: 18px 20px;
+      font-size: 24px;
+      font-weight: 800;
+      border-radius: 16px;
+      border: 3px solid var(--accent);
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 16px;
+    }
+
+    .lang-btn:hover, .lang-btn:focus-visible {
+      background: #dbeafe;
+      outline: 4px solid var(--focus);
+    }
+
+    .flag-icon {
+      width: 48px;
+      height: 34px;
+      border-radius: 6px;
+      border: 1.5px solid #94a3b8;
+      flex-shrink: 0;
+      overflow: hidden;
+      display: inline-block;
+    }
+
+    .cal-box {
+      background: #f8fafc;
+      padding: 16px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .cal-section-label {
+      font-size: 16px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .year-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .cal-nav-btn {
+      min-width: 72px;
+      min-height: 60px;
+      padding: 10px 16px;
+      font-size: 24px;
+      font-weight: 800;
+      border-radius: 14px;
+      border: 2px solid var(--accent);
+      background: #ffffff;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .cal-nav-btn:hover:not(:disabled), .cal-nav-btn:focus-visible:not(:disabled) {
+      background: var(--accent);
+      color: #ffffff;
+      outline: 3px solid var(--focus);
+    }
+
+    .cal-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .cal-year-display {
+      flex: 1;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--primary);
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .months-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .months-strip {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .month-pill-btn {
+      min-height: 54px;
+      padding: 8px 6px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 12px;
+      border: 2px solid var(--accent);
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .month-pill-btn:hover:not(:disabled), .month-pill-btn:focus-visible:not(:disabled) {
+      background: #dbeafe;
+      outline: 3px solid var(--focus);
+    }
+
+    .month-pill-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 3px 8px rgba(15, 76, 129, 0.25);
+    }
+
+    .month-pill-btn:disabled {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+      color: #94a3b8;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .active-month-banner {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--accent);
+      margin: 14px 0;
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 17px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .day-btn {
+      min-height: 62px;
+      font-size: 22px;
+      font-weight: 800;
+      border-radius: 14px;
+      border: 2px solid var(--accent);
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .day-btn:hover:not(:disabled), .day-btn:focus-visible:not(:disabled) {
+      background: var(--accent);
+      color: #ffffff;
+      outline: 3px solid var(--focus);
+    }
+
+    .day-btn:disabled {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+      color: #94a3b8;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .day-empty {
+      min-height: 62px;
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 14px;
+    }
+
+    .time-btn {
+      min-height: 72px;
+      font-size: 23px;
+      font-weight: 800;
+      border-radius: 16px;
+      border: 3px solid var(--accent);
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .time-btn:hover:not(:disabled), .time-btn:focus-visible:not(:disabled) {
+      background: var(--accent);
+      color: #ffffff;
+      outline: 4px solid var(--focus);
+    }
+
+    .time-btn:disabled {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+      color: #94a3b8;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    /* Namenseingabe in Schritt 5 */
+    .name-input-box {
+      background: #eff6ff;
+      border: 3px solid #0f4c81;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .name-input-box label {
+      display: block;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .name-input {
+      width: 100%;
+      min-height: 62px;
+      padding: 12px 16px;
+      font-size: 22px;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 3px solid var(--accent);
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .name-input:focus {
+      outline: 4px solid var(--focus);
+      border-color: var(--accent);
+    }
+
+    .name-error {
+      margin: 8px 0 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--no);
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 20px;
+      font-size: 21px;
+    }
+
+    .summary-row {
+      padding: 10px 0;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .yes-no-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 540px) {
+      .yes-no-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-yes {
+      min-height: 84px;
+      font-size: 26px;
+      font-weight: 800;
+      border-radius: 16px;
+      border: none;
+      background: var(--yes);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .btn-yes:hover, .btn-yes:focus-visible {
+      background: var(--yes-hover);
+      outline: 4px solid var(--focus);
+    }
+
+    .btn-no {
+      min-height: 84px;
+      font-size: 26px;
+      font-weight: 800;
+      border-radius: 16px;
+      border: none;
+      background: var(--no);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .btn-no:hover, .btn-no:focus-visible {
+      background: var(--no-hover);
+      outline: 4px solid var(--focus);
+    }
+
+    .back-btn {
+      width: 100%;
+      min-height: 68px;
+      margin-top: 18px;
+      font-size: 21px;
+      font-weight: 800;
+      border-radius: 16px;
+      border: 2px solid #64748b;
+      background: var(--back);
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .back-btn:hover, .back-btn:focus-visible {
+      background: #cbd5e1;
+      outline: 4px solid var(--focus);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <span>Gemini Audio-Guide (Nur Sprachausgabe)</span>
+    <a href="/salon">Zur Salon-Kalenderansicht &rarr;</a>
+  </div>
+
+  <div class="container">
+    <div class="header-card">
+      <h1>Salon Schnittpunkt</h1>
+      <p id="header-subtitle">Einfache Terminbuchung mit Sprach-Erklärung</p>
+    </div>
+
+    <!-- VIEW 0 -->
+    <div id="view-lang" class="card">
+      <div class="step-badge">Start</div>
+      <div class="start-voice-box" aria-live="polite">
+        <div class="start-voice-header">
+          <span>🔊 Wie funktioniert die App? (Sprach-Erklärung)</span>
+        </div>
+        <p id="start-voice-text" class="start-voice-text">
+          Willkommen beim Salon Schnittpunkt. Diese App hilft Ihnen Schritt für Schritt bei der Terminbuchung und liest Ihnen alles laut vor. Tippen Sie jetzt einfach auf Ihre Sprache.
+        </p>
+        <div class="start-voice-actions">
+          <button type="button" class="small-action-btn" onclick="playStartExplanation()">▶️ Erklärung anhören</button>
+          <button type="button" id="btn-start-mute" class="small-action-btn" onclick="toggleMute()">🔇 Ton ausschalten</button>
+        </div>
+      </div>
+
+      <h2 class="step-title">Bitte wählen Sie Ihre Sprache:<br><span style="font-size:19px; font-weight:600; color:#475569;">Odaberite jezik • Choose language • Scegli la lingua</span></h2>
+      <div class="lang-grid">
+        <button class="lang-btn" onclick="selectLanguage('de')">
+          <svg class="flag-icon" viewBox="0 0 5 3" aria-hidden="true">
+            <rect width="5" height="3" y="0" fill="#000000"/>
+            <rect width="5" height="2" y="1" fill="#DD0000"/>
+            <rect width="5" height="1" y="2" fill="#FFCE00"/>
+          </svg>
+          <span>Deutsch</span>
+        </button>
+
+        <button class="lang-btn" onclick="selectLanguage('hr')">
+          <svg class="flag-icon" viewBox="0 0 120 60" aria-label="Hrvatska zastava s grbom">
+            <rect width="120" height="20" y="0" fill="#FF0000"/>
+            <rect width="120" height="20" y="20" fill="#FFFFFF"/>
+            <rect width="120" height="20" y="40" fill="#171796"/>
+            <g transform="translate(47, 15)">
+              <path d="M0,0 H26 V18 C26,25 13,30 13,30 C13,30 0,25 0,18 Z" fill="#FFFFFF" stroke="#FF0000" stroke-width="1.5"/>
+            </g>
+          </svg>
+          <span>Hrvatski</span>
+        </button>
+
+        <button class="lang-btn" onclick="selectLanguage('en')">
+          <svg class="flag-icon" viewBox="0 0 60 30" aria-hidden="true">
+            <rect width="60" height="30" fill="#012169"/>
+            <path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6"/>
+            <path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="3"/>
+            <path d="M30,0 v30 M0,15 h60" stroke="#FFFFFF" stroke-width="10"/>
+            <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+          </svg>
+          <span>English</span>
+        </button>
+
+        <button class="lang-btn" onclick="selectLanguage('it')">
+          <svg class="flag-icon" viewBox="0 0 3 2" aria-hidden="true">
+            <rect width="1" height="2" x="0" fill="#009246"/>
+            <rect width="1" height="2" x="1" fill="#FFFFFF"/>
+            <rect width="1" height="2" x="2" fill="#CE2B37"/>
+          </svg>
+          <span>Italiano</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- AUDIO PANEL -->
+    <div id="audio-panel" class="card audio-box hidden" aria-live="polite">
+      <div class="audio-status">
+        <span id="audio-label">🔊 Erklärung wird vorgelesen</span>
+        <span id="step-indicator">1 / 5</span>
+      </div>
+      <p id="audio-text" class="audio-text">Bitte warten...</p>
+      <div class="audio-controls">
+        <button id="btn-repeat" class="small-action-btn" onclick="repeatSpeech()">🔁 Nochmal vorlesen</button>
+        <button id="btn-mute" class="small-action-btn" onclick="toggleMute()">🔇 Ton ausschalten</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1 -->
+    <div id="view-step-1" class="card hidden">
+      <div class="step-badge" id="badge-1">Schritt 1 von 5</div>
+      <h2 class="step-title" id="title-1">Für wen ist der Termin?</h2>
+      <button class="big-btn" onclick="selectCategory('damen')">
+        <div>
+          <span id="btn-damen-title">1. Damen</span>
+          <span class="btn-sub" id="btn-damen-sub">Damen-Friseur, Styling & Hochzeit</span>
+        </div>
+        <span>&rarr;</span>
+      </button>
+      <button class="big-btn" onclick="selectCategory('herren')">
+        <div>
+          <span id="btn-herren-title">2. Herren</span>
+          <span class="btn-sub" id="btn-herren-sub">Herren-Friseur & Bart</span>
+        </div>
+        <span>&rarr;</span>
+      </button>
+      <button class="back-btn" id="back-to-lang" onclick="goToStep(0)">&larr; Sprache ändern</button>
+    </div>
+
+    <!-- VIEW 2 -->
+    <div id="view-step-2" class="card hidden">
+      <div class="step-badge" id="badge-2">Schritt 2 von 5</div>
+      <h2 class="step-title" id="title-2">Welche Friseur-Leistung möchten Sie?</h2>
+      <div id="services-list"></div>
+      <button class="back-btn" id="back-2" onclick="goToStep(1)">&larr; Zurück zu Damen / Herren</button>
+    </div>
+
+    <!-- VIEW 3 -->
+    <div id="view-step-3" class="card hidden">
+      <div class="step-badge" id="badge-3">Schritt 3 von 5</div>
+      <h2 class="step-title" id="title-3">Wählen Sie Jahr, Monat und Tag:</h2>
+      <div class="cal-box">
+        <div class="cal-section-label" id="lbl-cal-year">1. Jahr wählen</div>
+        <div class="year-nav-row">
+          <button class="cal-nav-btn" id="btn-prev-year" onclick="changeYear(-1)" aria-label="Vorheriges Jahr">&larr;</button>
+          <div class="cal-year-display" id="calendar-year-label">2026</div>
+          <button class="cal-nav-btn" id="btn-next-year" onclick="changeYear(1)" aria-label="Nächstes Jahr">&rarr;</button>
+        </div>
+        <div class="cal-section-label" id="lbl-cal-month">2. Monat antippen</div>
+        <div class="months-strip" id="months-strip"></div>
+      </div>
+      <div class="active-month-banner" id="active-month-banner">Dezember 2026</div>
+      <div class="weekdays" id="calendar-weekdays"></div>
+      <div class="calendar-grid" id="calendar-days"></div>
+      <button class="back-btn" id="back-3" onclick="goToStep(2)">&larr; Zurück zur Leistungs-Auswahl</button>
+    </div>
+
+    <!-- VIEW 4 -->
+    <div id="view-step-4" class="card hidden">
+      <div class="step-badge" id="badge-4">Schritt 4 von 5</div>
+      <h2 class="step-title" id="title-4">Welche Uhrzeit passt Ihnen?</h2>
+      <div class="time-grid" id="time-slots-grid"></div>
+      <button class="back-btn" id="back-4" onclick="goToStep(3)">&larr; Zurück zum Kalender</button>
+    </div>
+
+    <!-- VIEW 5: NAME + ZUSAMMENFASSUNG (MIT WOCHENTAG) + JA/NEIN -->
+    <div id="view-step-5" class="card hidden">
+      <div class="step-badge" id="badge-5">Schritt 5 von 5</div>
+      <h2 class="step-title" id="title-5">Termin jetzt mit JA bestätigen?</h2>
+
+      <div class="name-input-box">
+        <label for="customer-name-input" id="lbl-name-input">Ihr Name (Vor- oder Nachname):</label>
+        <input
+          type="text"
+          id="customer-name-input"
+          class="name-input"
+          placeholder="z. B. Maria Müller"
+          autocomplete="name"
+          oninput="onNameInput(this.value)"
+        />
+        <p id="name-error" class="name-error hidden">Bitte geben Sie zuerst Ihren Namen ein.</p>
+      </div>
+
+      <div class="summary-box" id="booking-summary"></div>
+      <div class="yes-no-grid">
+        <button class="btn-yes" id="btn-yes" onclick="confirmBooking(true)">✔ JA, Termin buchen</button>
+        <button class="btn-no" id="btn-no" onclick="confirmBooking(false)">✖ NEIN, ändern</button>
+      </div>
+      <button class="back-btn" id="back-5" onclick="goToStep(4)">&larr; Zurück zur Uhrzeit</button>
+    </div>
+
+    <!-- VIEW 6 -->
+    <div id="view-step-6" class="card hidden">
+      <div class="step-badge" style="background:#dcfce7; color:#166534;" id="badge-6">Fertig</div>
+      <h2 class="step-title" id="title-6">Ihr Termin ist bestätigt!</h2>
+      <div class="summary-box" id="final-summary"></div>
+      <button class="big-btn primary" id="btn-new-booking" onclick="resetBooking()">
+        <span>Neuen Termin buchen</span>
+        <span>&rarr;</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const UI_TEXT = {
+      de: {
+        speechLang: "de-DE",
+        subtitle: "Einfache Terminbuchung mit Sprach-Erklärung",
+        audioLabel: "🔊 Gemini-Erklärung",
+        repeat: "🔁 Nochmal vorlesen",
+        mute: "🔇 Ton ausschalten",
+        unmute: "🔊 Ton einschalten",
+        stepOf: "Schritt {s} von 5",
+        step1Title: "Für wen ist der Termin?",
+        damen: "Damen",
+        damenSub: "Damen-Friseur, Styling & Hochzeit",
+        herren: "Herren",
+        herrenSub: "Herren-Friseur & Bart",
+        backLang: "← Sprache ändern",
+        step2Title: "Welche Leistung möchten Sie?",
+        back2: "← Zurück zu Damen / Herren",
+        step3Title: "Wählen Sie Jahr, Monat und Tag:",
+        calYearLabel: "1. Jahr wählen",
+        calMonthLabel: "2. Monat antippen",
+        weekdays: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
+        weekdaysFull: ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"],
+        months: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+        monthsShort: ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"],
+        back3: "← Zurück zu den Leistungen",
+        step4Title: "Wählen Sie Ihre Wunsch-Uhrzeit:",
+        back4: "← Zurück zum Kalender",
+        step5Title: "Termin jetzt mit JA bestätigen?",
+        lblNameInput: "Ihr Name (Vor- oder Nachname):",
+        namePlaceholder: "z. B. Maria Müller",
+        nameError: "Bitte geben Sie zuerst Ihren Namen ein.",
+        yes: "✔ JA, Termin buchen",
+        no: "✖ NEIN, ändern",
+        back5: "← Zurück zur Uhrzeit",
+        doneBadge: "Bestätigt",
+        doneTitle: "Vielen Dank! Ihr Termin ist eingetragen.",
+        newBooking: "Neuen Termin buchen",
+        lblName: "Name",
+        lblCategory: "Bereich",
+        lblService: "Leistung",
+        lblDate: "Datum",
+        lblTime: "Uhrzeit",
+        uhr: "Uhr",
+        services: {
+          damen: [
+            { name: "Waschen, Schneiden & Föhnen", desc: "Komplettpaket inkl. Pflege (ca. 60 Min.)", price: "45 €" },
+            { name: "Trockenschnitt", desc: "Schneller Haarschnitt ohne Waschen (ca. 30 Min.)", price: "28 €" },
+            { name: "Ansatzfarbe & Föhnen", desc: "Farbauffrischung und Styling (ca. 90 Min.)", price: "68 €" },
+            { name: "Strähnen & Pflege", desc: "Natürliche Highlights inkl. Kur (ca. 120 Min.)", price: "89 €" },
+            { name: "Dauerwelle / Festfrisur", desc: "Klassisches Styling für besondere Tage (ca. 90 Min.)", price: "75 €" },
+            { name: "Hochzeitsfrisur / Braut-Styling", desc: "Festliche Brautfrisur inkl. Beratung (ca. 120 Min.)", price: "120 €" }
+          ],
+          herren: [
+            { name: "Herrenhaarschnitt (Waschen & Schneiden)", desc: "Klassischer oder moderner Schnitt (ca. 30 Min.)", price: "26 €" },
+            { name: "Maschinenschnitt", desc: "Gleichmäßiger Kurzhaarschnitt (ca. 20 Min.)", price: "19 €" },
+            { name: "Haarschnitt & Bartpflege", desc: "Komplett-Pflege für Haar und Bart (ca. 45 Min.)", price: "38 €" },
+            { name: "Nassrasur & Gesichtspflege", desc: "Traditionelle Rasur mit heißem Tuch (ca. 30 Min.)", price: "24 €" }
+          ]
+        }
+      },
+      hr: {
+        speechLang: "hr-HR",
+        subtitle: "Jednostavna rezervacija termina uz glasovno objašnjenje",
+        audioLabel: "🔊 Gemini objašnjenje",
+        repeat: "🔁 Ponovi čitanje",
+        mute: "🔇 Isključi zvuk",
+        unmute: "🔊 Uključi zvuk",
+        stepOf: "Korak {s} od 5",
+        step1Title: "Za koga je termin?",
+        damen: "Žene",
+        damenSub: "Ženski frizer, stiliziranje i vjenčanja",
+        herren: "Muškarci",
+        herrenSub: "Muški frizer i brada",
+        backLang: "← Promijeni jezik",
+        step2Title: "Koju frizersku uslugu želite?",
+        back2: "← Natrag na Žene / Muškarci",
+        step3Title: "Odaberite godinu, mjesec i dan:",
+        calYearLabel: "1. Odaberite godinu",
+        calMonthLabel: "2. Dodirnite mjesec",
+        weekdays: ["Pon", "Uto", "Sri", "Čet", "Pet", "Sub", "Ned"],
+        weekdaysFull: ["Nedjelja", "Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota"],
+        months: ["Siječanj", "Veljača", "Ožujak", "Travanj", "Svibanj", "Lipanj", "Srpanj", "Kolovoz", "Rujan", "Listopad", "Studeni", "Prosinac"],
+        monthsShort: ["Sij", "Velj", "Ožu", "Tra", "Svi", "Lip", "Srp", "Kol", "Ruj", "Lis", "Stu", "Pro"],
+        back3: "← Natrag na usluge",
+        step4Title: "Odaberite željeno vrijeme:",
+        back4: "← Natrag na kalendar",
+        step5Title: "Potvrđujete li ovaj termin s DA?",
+        lblNameInput: "Vaše ime (ime ili prezime):",
+        namePlaceholder: "npr. Marija Horvat",
+        nameError: "Molimo prvo upišite svoje ime.",
+        yes: "✔ DA, rezerviraj",
+        no: "✖ NE, promijeni",
+        back5: "← Natrag na vrijeme",
+        doneBadge: "Potvrđeno",
+        doneTitle: "Hvala! Vaš termin je uspješno upisan.",
+        newBooking: "Rezerviraj novi termin",
+        lblName: "Ime",
+        lblCategory: "Kategorija",
+        lblService: "Usluga",
+        lblDate: "Datum",
+        lblTime: "Vrijeme",
+        uhr: "sati",
+        services: {
+          damen: [
+            { name: "Pranje, šišanje i feniranje", desc: "Kompletna njega kose (oko 60 min.)", price: "45 €" },
+            { name: "Suho šišanje", desc: "Brzo šišanje bez pranja (oko 30 min.)", price: "28 €" },
+            { name: "Bojanje izrasta i feniranje", desc: "Obnova boje i frizura (oko 90 min.)", price: "68 €" },
+            { name: "Pramenovi i njega", desc: "Prirodni pramenovi s maskom (oko 120 min.)", price: "89 €" },
+            { name: "Trajna ondulacija / Svečana frizura", desc: "Klasično oblikovanje (oko 90 min.)", price: "75 €" },
+            { name: "Svadbena frizura (za vjenčanje)", desc: "Svečana frizura za mladenku (oko 120 min.)", price: "120 €" }
+          ],
+          herren: [
+            { name: "Muško šišanje (pranje i šišanje)", desc: "Klasično ili moderno šišanje (oko 30 min.)", price: "26 €" },
+            { name: "Šišanje mašinicom", desc: "Ujednačena kratka frizura (oko 20 min.)", price: "19 €" },
+            { name: "Šišanje i uređivanje brade", desc: "Kompletna njega kose i brade (oko 45 min.)", price: "38 €" },
+            { name: "Klasično brijanje", desc: "Brijanje s toplim ručnikom (oko 30 min.)", price: "24 €" }
+          ]
+        }
+      },
+      en: {
+        speechLang: "en-US",
+        subtitle: "Easy appointment booking with audio guidance",
+        audioLabel: "🔊 Gemini Audio Guide",
+        repeat: "🔁 Read again",
+        mute: "🔇 Mute audio",
+        unmute: "🔊 Unmute audio",
+        stepOf: "Step {s} of 5",
+        step1Title: "Who is the appointment for?",
+        damen: "Women",
+        damenSub: "Women's Haircut, Styling & Bridal",
+        herren: "Men",
+        herrenSub: "Men's Haircut & Beard",
+        backLang: "← Change language",
+        step2Title: "Which service would you like?",
+        back2: "← Back to Women / Men",
+        step3Title: "Choose year, month and day:",
+        calYearLabel: "1. Choose year",
+        calMonthLabel: "2. Tap month",
+        weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        weekdaysFull: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+        monthsShort: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        back3: "← Back to services",
+        step4Title: "Choose your preferred time:",
+        back4: "← Back to calendar",
+        step5Title: "Confirm this appointment with YES?",
+        lblNameInput: "Your name (first or last name):",
+        namePlaceholder: "e.g. Jane Smith",
+        nameError: "Please enter your name first.",
+        yes: "✔ YES, book now",
+        no: "✖ NO, go back",
+        back5: "← Back to time",
+        doneBadge: "Confirmed",
+        doneTitle: "Thank you! Your appointment is booked.",
+        newBooking: "Book another appointment",
+        lblName: "Name",
+        lblCategory: "Category",
+        lblService: "Service",
+        lblDate: "Date",
+        lblTime: "Time",
+        uhr: "",
+        services: {
+          damen: [
+            { name: "Wash, Cut & Blow-Dry", desc: "Full package incl. hair care (approx. 60 min)", price: "45 €" },
+            { name: "Dry Haircut", desc: "Quick cut without washing (approx. 30 min)", price: "28 €" },
+            { name: "Root Coloring & Blow-Dry", desc: "Color refresh and styling (approx. 90 min)", price: "68 €" },
+            { name: "Highlights & Care", desc: "Natural highlights incl. mask (approx. 120 min)", price: "89 €" },
+            { name: "Perm / Classic Styling", desc: "Elegant styling for special occasions (approx. 90 min)", price: "75 €" },
+            { name: "Wedding Hairstyle / Bridal Styling", desc: "Festive bridal updo incl. consultation (approx. 120 min)", price: "120 €" }
+          ],
+          herren: [
+            { name: "Men's Haircut (Wash & Cut)", desc: "Classic or modern haircut (approx. 30 min)", price: "26 €" },
+            { name: "Clipper Cut", desc: "Even short haircut (approx. 20 min)", price: "19 €" },
+            { name: "Haircut & Beard Trim", desc: "Complete hair and beard grooming (approx. 45 min)", price: "38 €" },
+            { name: "Wet Shave & Facial Care", desc: "Traditional hot towel shave (approx. 30 min)", price: "24 €" }
+          ]
+        }
+      },
+      it: {
+        speechLang: "it-IT",
+        subtitle: "Prenotazione facile con guida vocale",
+        audioLabel: "🔊 Guida vocale Gemini",
+        repeat: "🔁 Rileggi",
+        mute: "🔇 Disattiva audio",
+        unmute: "🔊 Attiva audio",
+        stepOf: "Passo {s} di 5",
+        step1Title: "Per chi è l'appuntamento?",
+        damen: "Donna",
+        damenSub: "Parrucchiere Donna, Piega & Sposa",
+        herren: "Uomo",
+        herrenSub: "Parrucchiere Uomo & Barba",
+        backLang: "← Cambia lingua",
+        step2Title: "Quale servizio desiderate?",
+        back2: "← Torna a Donna / Uomo",
+        step3Title: "Scegliete anno, mese e giorno:",
+        calYearLabel: "1. Scegliete l'anno",
+        calMonthLabel: "2. Toccate il mese",
+        weekdays: ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"],
+        weekdaysFull: ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"],
+        months: ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"],
+        monthsShort: ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"],
+        back3: "← Torna ai servizi",
+        step4Title: "Scegliete l'orario preferito:",
+        back4: "← Torna al calendario",
+        step5Title: "Confermare l'appuntamento con SÌ?",
+        lblNameInput: "Il vostro nome (nome o cognome):",
+        namePlaceholder: "es. Maria Rossi",
+        nameError: "Inserite prima il vostro nome.",
+        yes: "✔ SÌ, prenota",
+        no: "✖ NO, modifica",
+        back5: "← Torna all'orario",
+        doneBadge: "Confermato",
+        doneTitle: "Grazie! Il vostro appuntamento è registrato.",
+        newBooking: "Prenota un altro appuntamento",
+        lblName: "Nome",
+        lblCategory: "Categoria",
+        lblService: "Servizio",
+        lblDate: "Data",
+        lblTime: "Orario",
+        uhr: "",
+        services: {
+          damen: [
+            { name: "Lavaggio, Taglio e Piega", desc: "Pacchetto completo (circa 60 min.)", price: "45 €" },
+            { name: "Taglio a secco", desc: "Taglio veloce senza lavaggio (circa 30 min.)", price: "28 €" },
+            { name: "Colore ricrescita e Piega", desc: "Ritocco colore e styling (circa 90 min.)", price: "68 €" },
+            { name: "Colpi di sole e Trattamento", desc: "Riflessi naturali con maschera (circa 120 min.)", price: "89 €" },
+            { name: "Permanente / Acconciatura", desc: "Stile classico (circa 90 min.)", price: "75 €" },
+            { name: "Acconciatura Sposa / Matrimonio", desc: "Acconciatura elegante per sposa (circa 120 min.)", price: "120 €" }
+          ],
+          herren: [
+            { name: "Taglio Uomo (Lavaggio e Taglio)", desc: "Taglio classico o moderno (circa 30 min.)", price: "26 €" },
+            { name: "Taglio a macchinetta", desc: "Taglio corto uniforme (circa 20 min.)", price: "19 €" },
+            { name: "Taglio Capelli e Barba", desc: "Cura completa capelli e barba (circa 45 min.)", price: "38 €" },
+            { name: "Rasatura tradizionale", desc: "Rasatura con panno caldo (circa 30 min.)", price: "24 €" }
+          ]
+        }
+      }
+    };
+
+    const AVAILABLE_TIMES = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
+    const todayNow = new Date();
+
+    const state = {
+      lang: "de",
+      step: 0,
+      userName: "",
+      categoryKey: null,
+      categoryLabel: "",
+      service: "",
+      price: "",
+      viewYear: todayNow.getFullYear(),
+      viewMonth: todayNow.getMonth(),
+      dateISO: "",
+      dateDisplay: "",
+      dateWithWeekday: "",
+      time: "",
+      muted: false,
+      lastSpokenText: ""
+    };
+
+    function formatDateWithWeekday(dateISO, dateDisplay) {
+      const t = UI_TEXT[state.lang];
+      if (!dateISO) return dateDisplay || "";
+      const parts = dateISO.split("-");
+      if (parts.length !== 3) return dateDisplay || dateISO;
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const wd = t.weekdaysFull[dt.getDay()];
+      return `${wd}, ${dateDisplay}`;
+    }
+
+    async function loadStartExplanation(autoSpeak = true) {
+      const textEl = document.getElementById("start-voice-text");
+      try {
+        const res = await fetch("/api/explain", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ lang: state.lang, step: 0 })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.text) {
+            state.lastSpokenText = data.text;
+            textEl.textContent = data.text;
+          }
+        }
+      } catch (e) {
+        state.lastSpokenText = textEl.textContent.trim();
+      }
+      if (!state.lastSpokenText) {
+        state.lastSpokenText = textEl.textContent.trim();
+      }
+      if (autoSpeak && !state.muted) {
+        speakText(state.lastSpokenText);
+      }
+    }
+
+    function playStartExplanation() {
+      if (state.muted) {
+        state.muted = false;
+        updateMuteButton();
+      }
+      const textEl = document.getElementById("start-voice-text");
+      const text = state.lastSpokenText || textEl.textContent.trim();
+      state.lastSpokenText = text;
+      speakText(text);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadStartExplanation(true);
+    });
+
+    function selectLanguage(lang) {
+      state.lang = lang;
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      applyLanguageTexts();
+      goToStep(1);
+    }
+
+    function applyLanguageTexts() {
+      const t = UI_TEXT[state.lang];
+      document.getElementById("header-subtitle").textContent = t.subtitle;
+      document.getElementById("audio-label").textContent = t.audioLabel;
+      document.getElementById("btn-repeat").textContent = t.repeat;
+      updateMuteButton();
+
+      document.getElementById("badge-1").textContent = t.stepOf.replace("{s}", "1");
+      document.getElementById("title-1").textContent = t.step1Title;
+      document.getElementById("btn-damen-title").textContent = "1. " + t.damen;
+      document.getElementById("btn-damen-sub").textContent = t.damenSub;
+      document.getElementById("btn-herren-title").textContent = "2. " + t.herren;
+      document.getElementById("btn-herren-sub").textContent = t.herrenSub;
+      document.getElementById("back-to-lang").textContent = t.backLang;
+
+      document.getElementById("badge-2").textContent = t.stepOf.replace("{s}", "2");
+      document.getElementById("title-2").textContent = t.step2Title;
+      document.getElementById("back-2").textContent = t.back2;
+
+      document.getElementById("badge-3").textContent = t.stepOf.replace("{s}", "3");
+      document.getElementById("title-3").textContent = t.step3Title;
+      document.getElementById("lbl-cal-year").textContent = t.calYearLabel;
+      document.getElementById("lbl-cal-month").textContent = t.calMonthLabel;
+      document.getElementById("back-3").textContent = t.back3;
+
+      document.getElementById("badge-4").textContent = t.stepOf.replace("{s}", "4");
+      document.getElementById("title-4").textContent = t.step4Title;
+      document.getElementById("back-4").textContent = t.back4;
+
+      document.getElementById("badge-5").textContent = t.stepOf.replace("{s}", "5");
+      document.getElementById("title-5").textContent = t.step5Title;
+      document.getElementById("lbl-name-input").textContent = t.lblNameInput;
+      document.getElementById("customer-name-input").placeholder = t.namePlaceholder;
+      document.getElementById("name-error").textContent = t.nameError;
+      document.getElementById("btn-yes").textContent = t.yes;
+      document.getElementById("btn-no").textContent = t.no;
+      document.getElementById("back-5").textContent = t.back5;
+
+      document.getElementById("badge-6").textContent = t.doneBadge;
+      document.getElementById("title-6").textContent = t.doneTitle;
+      document.getElementById("btn-new-booking").querySelector("span").textContent = t.newBooking;
+    }
+
+    function onNameInput(val) {
+      state.userName = val.trim();
+      const errEl = document.getElementById("name-error");
+      if (state.userName) {
+        errEl.classList.add("hidden");
+      }
+      if (state.step === 5) {
+        renderSummary("booking-summary");
+      }
+    }
+
+    function goToStep(stepNum) {
+      state.step = stepNum;
+      document.getElementById("view-lang").classList.toggle("hidden", stepNum !== 0);
+      document.getElementById("audio-panel").classList.toggle("hidden", stepNum === 0);
+
+      for (let i = 1; i <= 6; i++) {
+        document.getElementById("view-step-" + i).classList.toggle("hidden", stepNum !== i);
+      }
+
+      if (stepNum === 0) {
+        loadStartExplanation(true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      document.getElementById("step-indicator").textContent = stepNum <= 5 ? `${stepNum} / 5` : "✔";
+
+      if (stepNum === 2) renderServices();
+      if (stepNum === 3) renderCalendar();
+      if (stepNum === 4) renderTimeSlots();
+      if (stepNum === 5) {
+        document.getElementById("name-error").classList.add("hidden");
+        document.getElementById("customer-name-input").value = state.userName;
+        renderSummary("booking-summary");
+      }
+      if (stepNum === 6) renderSummary("final-summary");
+
+      fetchGeminiExplanation();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectCategory(catKey) {
+      const t = UI_TEXT[state.lang];
+      state.categoryKey = catKey;
+      state.categoryLabel = catKey === "damen" ? t.damen : t.herren;
+      goToStep(2);
+    }
+
+    function renderServices() {
+      const t = UI_TEXT[state.lang];
+      const list = t.services[state.categoryKey] || [];
+      const container = document.getElementById("services-list");
+      container.innerHTML = "";
+
+      list.forEach((srv, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "big-btn";
+        btn.innerHTML = `
+          <div>
+            <span>${idx + 1}. ${srv.name}</span>
+            <span class="btn-sub">${srv.desc}</span>
+          </div>
+          <span class="price-pill">${srv.price}</span>
+        `;
+        btn.onclick = () => {
+          state.service = `${srv.name} (${srv.price})`;
+          state.price = srv.price;
+          goToStep(3);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function changeYear(delta) {
+      const now = new Date();
+      const minYear = now.getFullYear();
+      const maxYear = minYear + 3;
+      const nextYear = state.viewYear + delta;
+      if (nextYear < minYear || nextYear > maxYear) return;
+
+      state.viewYear = nextYear;
+      if (state.viewYear === minYear && state.viewMonth < now.getMonth()) {
+        state.viewMonth = now.getMonth();
+      }
+      renderCalendar();
+    }
+
+    function selectMonth(monthIdx) {
+      state.viewMonth = monthIdx;
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const t = UI_TEXT[state.lang];
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth();
+      const todayDate = now.getDate();
+      const maxYear = currentYear + 3;
+
+      document.getElementById("calendar-year-label").textContent = String(state.viewYear);
+      document.getElementById("btn-prev-year").disabled = state.viewYear <= currentYear;
+      document.getElementById("btn-next-year").disabled = state.viewYear >= maxYear;
+
+      const monthsStrip = document.getElementById("months-strip");
+      monthsStrip.innerHTML = "";
+      t.monthsShort.forEach((mShort, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "month-pill-btn";
+        if (idx === state.viewMonth) btn.classList.add("active");
+        btn.textContent = mShort;
+        btn.title = t.months[idx];
+
+        if (state.viewYear === currentYear && idx < currentMonth) {
+          btn.disabled = true;
+        } else {
+          btn.onclick = () => selectMonth(idx);
+        }
+        monthsStrip.appendChild(btn);
+      });
+
+      document.getElementById("active-month-banner").textContent = `${t.months[state.viewMonth]} ${state.viewYear}`;
+
+      const weekdaysEl = document.getElementById("calendar-weekdays");
+      weekdaysEl.innerHTML = "";
+      t.weekdays.forEach(w => {
+        const d = document.createElement("div");
+        d.textContent = w;
+        weekdaysEl.appendChild(d);
+      });
+
+      const daysEl = document.getElementById("calendar-days");
+      daysEl.innerHTML = "";
+
+      const firstDayJS = new Date(state.viewYear, state.viewMonth, 1).getDay();
+      const startOffset = firstDayJS === 0 ? 6 : firstDayJS - 1;
+      const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+
+      for (let i = 0; i < startOffset; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day-empty";
+        daysEl.appendChild(empty);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const btn = document.createElement("button");
+        btn.className = "day-btn";
+        btn.textContent = day;
+
+        const dateObj = new Date(state.viewYear, state.viewMonth, day);
+        const isSunday = dateObj.getDay() === 0;
+        const isPast =
+          state.viewYear < currentYear ||
+          (state.viewYear === currentYear && state.viewMonth < currentMonth) ||
+          (state.viewYear === currentYear && state.viewMonth === currentMonth && day < todayDate);
+
+        if (isPast || isSunday) {
+          btn.disabled = true;
+        } else {
+          btn.onclick = () => {
+            const mm = String(state.viewMonth + 1).padStart(2, "0");
+            const dd = String(day).padStart(2, "0");
+            state.dateISO = `${state.viewYear}-${mm}-${dd}`;
+            state.dateDisplay = `${dd}.${mm}.${state.viewYear}`;
+            state.dateWithWeekday = formatDateWithWeekday(state.dateISO, state.dateDisplay);
+            goToStep(4);
+          };
+        }
+        daysEl.appendChild(btn);
+      }
+    }
+
+    async function renderTimeSlots() {
+      const grid = document.getElementById("time-slots-grid");
+      grid.innerHTML = "<p>...</p>";
+
+      let booked = [];
+      try {
+        const res = await fetch(`/api/booked-slots?date=${encodeURIComponent(state.dateISO)}`);
+        if (res.ok) {
+          const data = await res.json();
+          booked = data.booked || [];
+        }
+      } catch (e) {
+        console.warn("Konnte belegte Zeiten nicht laden", e);
+      }
+
+      grid.innerHTML = "";
+      const t = UI_TEXT[state.lang];
+      AVAILABLE_TIMES.forEach(slot => {
+        const btn = document.createElement("button");
+        btn.className = "time-btn";
+        btn.textContent = t.uhr ? `${slot} ${t.uhr}` : slot;
+        if (booked.includes(slot)) {
+          btn.disabled = true;
+        } else {
+          btn.onclick = () => {
+            state.time = slot;
+            goToStep(5);
+          };
+        }
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderSummary(targetId) {
+      const t = UI_TEXT[state.lang];
+      const box = document.getElementById(targetId);
+      const timeFormatted = t.uhr ? `${state.time} ${t.uhr}` : state.time;
+      const dateFormatted = formatDateWithWeekday(state.dateISO, state.dateDisplay);
+      const nameRow = state.userName
+        ? `<div class="summary-row"><strong>${t.lblName}:</strong> <span>${escapeHtml(state.userName)}</span></div>`
+        : "";
+      box.innerHTML = `
+        ${nameRow}
+        <div class="summary-row"><strong>${t.lblCategory}:</strong> <span>${escapeHtml(state.categoryLabel)}</span></div>
+        <div class="summary-row"><strong>${t.lblService}:</strong> <span>${escapeHtml(state.service)}</span></div>
+        <div class="summary-row"><strong>${t.lblDate}:</strong> <span>${escapeHtml(dateFormatted)}</span></div>
+        <div class="summary-row"><strong>${t.lblTime}:</strong> <span>${escapeHtml(timeFormatted)}</span></div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function confirmBooking(accepted) {
+      if (!accepted) {
+        goToStep(4);
+        return;
+      }
+
+      const inputEl = document.getElementById("customer-name-input");
+      const errEl = document.getElementById("name-error");
+      const userName = (inputEl ? inputEl.value : state.userName || "").trim();
+
+      if (!userName) {
+        errEl.classList.remove("hidden");
+        if (inputEl) inputEl.focus();
+        speakText(UI_TEXT[state.lang].nameError);
+        return;
+      }
+
+      state.userName = userName;
+      errEl.classList.add("hidden");
+
+      try {
+        const res = await fetch("/api/appointments", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            lang: state.lang,
+            user_name: state.userName,
+            category: state.categoryLabel,
+            service: state.service,
+            date: state.dateISO,
+            time: state.time
+          })
+        });
+
+        if (res.status === 409) {
+          alert("Dieser Termin wurde gerade vergeben. Bitte wählen Sie eine andere Uhrzeit.");
+          goToStep(4);
+          return;
+        }
+
+        if (!res.ok) {
+          let detail = "Serverfehler";
+          try {
+            const errData = await res.json();
+            if (errData && errData.detail) detail = errData.detail;
+          } catch (_) {}
+          alert(`Fehler beim Speichern (${res.status}): ${detail}`);
+          return;
+        }
+
+        goToStep(6);
+      } catch (err) {
+        alert("Fehler beim Speichern. Bitte versuchen Sie es erneut.");
+      }
+    }
+
+    function resetBooking() {
+      const now = new Date();
+      state.userName = "";
+      state.categoryKey = null;
+      state.categoryLabel = "";
+      state.service = "";
+      state.price = "";
+      state.viewYear = now.getFullYear();
+      state.viewMonth = now.getMonth();
+      state.dateISO = "";
+      state.dateDisplay = "";
+      state.dateWithWeekday = "";
+      state.time = "";
+      goToStep(1);
+    }
+
+    async function fetchGeminiExplanation() {
+      const textEl = document.getElementById("audio-text");
+      textEl.textContent = "...";
+
+      try {
+        const res = await fetch("/api/explain", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            lang: state.lang,
+            step: state.step,
+            user_name: state.userName,
+            category: state.categoryLabel,
+            service: state.service,
+            date: state.dateDisplay,
+            time: state.time
+          })
+        });
+        const data = await res.json();
+        state.lastSpokenText = data.text || "";
+        textEl.textContent = state.lastSpokenText;
+        speakText(state.lastSpokenText);
+      } catch (e) {
+        textEl.textContent = "";
+      }
+    }
+
+    function speakText(text) {
+      if (state.muted || !text || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = UI_TEXT[state.lang].speechLang;
+      utterance.rate = 0.92;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function repeatSpeech() {
+      if (state.muted) {
+        state.muted = false;
+        updateMuteButton();
+      }
+      speakText(state.lastSpokenText);
+    }
+
+    function toggleMute() {
+      state.muted = !state.muted;
+      if (state.muted && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      } else if (!state.muted) {
+        speakText(state.lastSpokenText);
+      }
+      updateMuteButton();
+    }
+
+    function updateMuteButton() {
+      const t = UI_TEXT[state.lang];
+      const btn = document.getElementById("btn-mute");
+      if (btn) {
+        btn.textContent = state.muted ? t.unmute : t.mute;
+        btn.classList.toggle("active-mute", state.muted);
+      }
+      const startBtn = document.getElementById("btn-start-mute");
+      if (startBtn) {
+        startBtn.textContent = state.muted ? t.unmute : t.mute;
+        startBtn.classList.toggle("active-mute", state.muted);
+      }
+    }
+  </script>
+</body>
+</html>
